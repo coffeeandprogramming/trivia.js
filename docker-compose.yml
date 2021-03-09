@@ -7,6 +7,5 @@ services:
     ports:
       - "3000:3000"
     volumes:
+      # - ./src/:/app/
       - ./public:/app/public
-      - ./src/index.js:/app/index.js
-      # - ./node_modules:/app/node_modules
