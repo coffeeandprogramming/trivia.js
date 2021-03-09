@@ -1,0 +1,12 @@
+version: '3'
+
+services:
+  backend:
+    build: .
+    command: /app/node_modules/.bin/nodemon ./index.js
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./public:/app/public
+      - ./src/index.js:/app/index.js
+      # - ./node_modules:/app/node_modules
