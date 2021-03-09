@@ -22,7 +22,7 @@ $ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 
 ## Instalar dependencias del proyecto
 ```bash
-$ docker-compose run backend npm install
+$ docker-compose build
 ```
 
 ## Correr la aplicación
