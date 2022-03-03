@@ -1,31 +1,53 @@
 # Seminario de Lenguajes JS
 
-## Instalar docker
+## Levantar el Proyecto con Docker
+
+### Instalar docker
 * **Windows**: [Link de descarga](https://hub.docker.com/editions/community/docker-ce-desktop-windows/)
 * **macOS**: [Link de descarga](https://docs.docker.com/docker-for-mac/install/)
-* **GNU/Linux**:
+* **GNU/Linux**: [Link de Instalacion](https://docs.docker.com/engine/install/)
+  *  para linux es necesario tener en consideracion 2 pasos de [post-instalacion](https://docs.docker.com/engine/install/linux-postinstall/)
+
+    ```bash
+        # Configure Docker to start on boot
+        # para iniciar el serivicio al arrancar la pc
+        sudo systemctl enable docker.service
+        sudo systemctl enable containerd.service
+        
+        # Manage Docker as a non-root user
+        # para agregar al usuario con al grupo docker, de esta manera no pide el sudo 
+        # para este paso necesitas salir y volver a entrar en la sesion o reiniciar el equipo
+        sudo usermod -aG docker $USER
+    ```
+
+### Instalar dependencias del proyecto
 ```bash
-# Establecer el repositorio
-$ sudo apt install apt-transport-https ca-certificates curl gnupg-agent software-properties-common
-$ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-$ sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-
-# Instalar docker
-$ sudo apt-get update
-$ sudo apt-get install docker-ce docker-ce-cli containerd.io
-
-# Instalar docker-compose
-$ sudo curl -L "https://github.com/docker/compose/releases/download/1.28.4/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-$ sudo chmod +x /usr/local/bin/docker-compose
-$ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+    docker-compose build
 ```
 
-## Instalar dependencias del proyecto
+### Correr la aplicación
 ```bash
-$ docker-compose build
+    docker-compose up
 ```
 
-## Correr la aplicación
+### Correr la aplicación
 ```bash
-$ docker-compose up
+    docker-compose up
+```
+
+## Levantar el Proyecto con NPM
+
+### Instalar NVM ( gestor de versiones de node y npm )
+* **Windows**: [Link de Instalacion](https://github.com/coreybutler/nvm-windows)
+* **macOS | GNU/Linux**: [Link de Instalacion](https://github.com/nvm-sh/nvm)
+
+
+### instalar dependencias
+```bash
+    npm install
+```
+
+### Correr la aplicación
+```bash
+    npm start 
 ```
