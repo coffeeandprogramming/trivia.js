@@ -44,6 +44,7 @@
 * **macOS | GNU/Linux**: [Link de Instalacion](https://github.com/nvm-sh/nvm)
 
 ### Intalar version de node y marcarla como la predefinida para su uso
+
 ```bash
    nvm install 17
    nvm use 17
