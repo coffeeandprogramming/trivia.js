@@ -72,10 +72,10 @@
             return reduce(array.slice(1), binaryOperation, binaryOperation(initialValue, array[0]));
         }
 
-        console.log(reduce([1,2,3,4,5,6,7,8,9], (a, b) => a + b, 0));
+        //console.log(reduce([1,2,3,4,5,6,7,8,9], (a, b) => a + b, 0));
 
         const point2bis = reduce(people ,toMap, {});
-        console.log('Edad de cada uno: ' + Object.entries(point2bis).map(e => e[0] + ':' + e[1]+' ').reduce((a,b) => a.concat(b)));
+        //console.log('Edad de cada uno: ' + Object.entries(point2bis).map(e => e[0] + ':' + e[1]+' ').reduce((a,b) => a.concat(b)));
 
     </script>
 </body>
