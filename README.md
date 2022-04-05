@@ -43,7 +43,14 @@
 * **Windows**: [Link de Instalacion](https://github.com/coreybutler/nvm-windows)
 * **macOS | GNU/Linux**: [Link de Instalacion](https://github.com/nvm-sh/nvm)
 
-### instalar dependencias
+### Intalar version de node y marcarla como la predefinida para su uso
+
+```bash
+   nvm install 17
+   nvm use 17
+```
+
+### Instalar Dependencias
 
 ```bash
     npm install
