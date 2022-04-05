@@ -58,12 +58,12 @@
         const point5 = people.reduce((acum, value) => acum.dob > value.dob ? acum : value);
         const point6 = people.sort((left, right) => right.height - left.height);
 
-        console.log('IMC >  25: ' + point1.map(p => p.name));
-        console.log('Edad de cada uno: ' + Object.entries(point2).map(e => e[0] + ':' + e[1]+' ').reduce((a,b) => a.concat(b)));
-        console.log('IMC de los mayores de 40: ' + point3);
-        console.log('IMC promedio: ' + point4);
-        console.log('El más joven: ' + point5.name);
-        console.log('Del más alto al más bajo: ' + point6.map(p => p.name));
+        //console.log('IMC >  25: ' + point1.map(p => p.name));
+        //console.log('Edad de cada uno: ' + Object.entries(point2).map(e => e[0] + ':' + e[1]+' ').reduce((a,b) => a.concat(b)));
+        //console.log('IMC de los mayores de 40: ' + point3);
+        //console.log('IMC promedio: ' + point4);
+        //console.log('El más joven: ' + point5.name);
+        //console.log('Del más alto al más bajo: ' + point6.map(p => p.name));
 
         function reduce(array, binaryOperation, initialValue){
             if(array.length == 0){
