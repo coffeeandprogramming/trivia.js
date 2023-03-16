@@ -46,8 +46,8 @@
 ### Intalar version de node y marcarla como la predefinida para su uso
 
 ```bash
-   nvm install 17
-   nvm use 17
+   nvm install 19
+   nvm use 19
 ```
 
 ### Instalar Dependencias
@@ -59,5 +59,9 @@
 ### Correr la aplicación
 
 ```bash
-    npm start 
+    # para windows
+    npm run windows
+
+    # para linux/mac o para correrlo desde wls (el ubuntu nativo de windows)
+    npm run linux
 ```

@@ -1,4 +1,4 @@
-FROM node:17.6.0-alpine
+FROM node:19.7.0-alpine
 
 #me posisiciono en el directorio que voy a tener la app
 WORKDIR /app
