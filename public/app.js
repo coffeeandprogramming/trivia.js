@@ -24,13 +24,15 @@
             this.disabled = true; // Deshabilitar el botón una vez seleccionado
             this.style.display = 'none'; // Ocultar el botón seleccionado
             const colorSeleccionado = boton.textContent;
+            
             // Enviar el color seleccionado al servidor
-            socket.emit('seleccionar-color', { color: colorSeleccionado }); // se envia el color en forma de objeto por buena práctica
-
-           // Ocultar la selección de color y mostrar el tablero
+            socket.emit('seleccionar-color', { color: colorSeleccionado }); // se envia el color en forma de objeto
+          
+            // Oculta la selección de color y mostrar el tablero
             document.getElementById('seleccion-color').style.display = 'none';
-            document.getElementById('tablero').style.display = 'block';
-            // Actualizar el mensaje del juego
+            document.getElementById('tablero').style.display = 'block';    
+            
+            // Actualiza el mensaje del juego
             mensajeJuego.textContent = `Has seleccionado el color ${colorSeleccionado}. ¡Ahora tira el dado!`;
         });
     })    
