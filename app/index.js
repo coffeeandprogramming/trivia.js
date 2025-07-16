@@ -44,7 +44,6 @@ app.use(express.static(path.join(__dirname, '..', 'public')))
  * Si querés agregar nuevas rutas, acá tenes que importarlas y configurarlas
  */
 app.use('/', indexRouter)
-app.use('/users', usersRouter)
 
 
 // crear sv http (Se necesita crear manualmente el sv para usarlo con socket io)
