@@ -5,6 +5,12 @@ import indexRouter from './routes/index.js'
 import path from 'path'
 import usersRouter from './routes/users.js'
 
+// socket.io y sv http (explicado más adelante)
+import { Server } from 'socket.io'
+import { createServer } from 'http'
+
+
+
 const app = express()
 const port = 3000
 const __filename = fileURLToPath(import.meta.url)
@@ -40,7 +46,18 @@ app.use(express.static(path.join(__dirname, '..', 'public')))
 app.use('/', indexRouter)
 app.use('/users', usersRouter)
 
-// Inicialización del servidor
-app.listen(port, () => {
+
+// crear sv http (Se necesita crear manualmente el sv para usarlo con socket io)
+const httpServer = createServer(app)
+
+// Inicilización de socket.io
+const io = new Server(httpServer)
+
+io.on('connection', (socket) => {
+  console.log('Cliente conectado')
+})
+
+// Inicialización del servidor (si fuese con el handler (app) crearia el servidor además de escucharlo a posteriori)
+httpServer.listen(port, () => {
   console.log(`Server is running on ${port}`)
 })
