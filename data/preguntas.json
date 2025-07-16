@@ -1,0 +1,27 @@
+[
+    {
+        "pregunta": "¿En qué año se lanzó la primera versión de JavaScript?",
+        "opciones": ["1995", "1998", "2001", "2005"],
+        "respuestaCorrecta": "1995"
+    },
+    {
+        "pregunta": "¿Qué lenguaje se usa para dar estilo a las páginas web?",
+        "opciones": ["HTML", "CSS", "Python", "SQL"],
+        "respuestaCorrecta": "CSS"
+    },
+    {
+        "pregunta": "¿Cuál de los siguientes no es un tipo de dato en JavaScript?",
+        "opciones": ["String", "Boolean", "Float", "Object"],
+        "respuestaCorrecta": "Float"
+    },
+    {
+        "pregunta": "¿Qué método se usa para seleccionar un elemento por su ID en el DOM?",
+        "opciones": ["querySelector()", "getElementById()", "getElementsById()", "selectId()"],
+        "respuestaCorrecta": "getElementById()"
+    },
+    {
+        "pregunta": "¿Qué significa DOM?",
+        "opciones": ["Data Object Model", "Document Original Model", "Document Object Model", "Digital Object Model"],
+        "respuestaCorrecta": "Document Object Model"
+    }
+]

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Preguntas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+    <div id="contenedor-juego">
+        <h1>Juego de Preguntas</h1>
+
+        <div id="info-jugadores">
+            <div class="tarjeta-jugador">
+                <h3>Jugador 1</h3>
+                <p>Color: <span class="color-ficha" id="color-jugador1"></span></p>
+                <p>Casilla: <span id="posicion-jugador1">1</span></p>
+            </div>
+            <div class="tarjeta-jugador">
+                <h3>Jugador 2</h3>
+                <p>Color: <span class="color-ficha" id="color-jugador2"></span></p>
+                <p>Casilla: <span id="posicion-jugador2">1</span></p>
+            </div>
+        </div>
+        
+        <div id="seleccion-color">
+             <ul id="lista-botones">
+                <li><button id="btn-rojo"class="opcion-color">rojo</button></li>
+                <li><button id="btn-azul"class="opcion-color">azul</button></li>
+                <li><button id="btn-verde"class="opcion-color">verde</button></li>
+                <li><button id="btn-amarillo"class="opcion-color">amarillo</button></li>
+            </ul>     
+        </div>
+
+        <div id="tablero" style="display:none">
+            <ul id="lista-tablero">
+                </ul>
+        </div>
+        
+        <div id="controles-juego">
+            <p id="mensaje-juego">Selecciona un color para empezar</p>
+            <button id="boton-dado" style="display:none">Tirar Dado</button>
+        </div>
+
+        <div id="area-pregunta" style="display:none">
+            <p id="texto-pregunta"></p>
+            <div id="respuestas">
+                <button class="boton-respuesta"></button>
+                <button class="boton-respuesta"></button>
+                <button class="boton-respuesta"></button>
+                <button class="boton-respuesta"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
