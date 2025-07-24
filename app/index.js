@@ -62,7 +62,7 @@ io.on('connection', (socket) => {
 
 
     // Si la sala existe, verifico si el color ya esta ocupado
-    if ((rooms[data.room].players >= 1) && (rooms[data.room].users.at(-1).color === data.color)) {
+    if ((rooms[data.room].players >= 1) && (rooms[data.room].users.some(user => user.color === data.color))) {
       return callback({ success: false, message: 'Color ocupado' })
     }
 

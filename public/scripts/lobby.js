@@ -13,9 +13,9 @@ form.addEventListener('submit', (e) => {
     const color = inputColor.value
     const room = inputRoom.value
 
-    localStorage.setItem('nombre', name)
-    localStorage.setItem('color', color)
-    localStorage.setItem('room', room)
+    sessionStorage.setItem('nombre', name)
+    sessionStorage.setItem('color', color)
+    sessionStorage.setItem('room', room)
     console.log('Guardando datos en localStorage:', { name, color, room });
 
     window.location.href = "board.html"

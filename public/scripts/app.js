@@ -1,12 +1,14 @@
 // socket.io para la comunicación en tiempo real
 const socket = io();
-const nombre = localStorage.getItem('nombre');
-const color = localStorage.getItem('color');
-const room = localStorage.getItem('room');
-
-console.log('Conectando al servidor con los datos:', { nombre, color, room });
 
 // Agarro lo de sessionStorage
+const nombre = sessionStorage.getItem('nombre');
+const color = sessionStorage.getItem('color');
+const room = sessionStorage.getItem('room');
+
+//console.log('Conectando al servidor con los datos:', { nombre, color, room });
+
+
 
 // Variables y elementos del DOM
 const listaTablero = document.getElementById('lista-tablero');
@@ -30,6 +32,12 @@ socket.emit('join-room', { nombre, color, room }, (response) => {
         alert(response.message);
         window.location.href = "lobby.html"; // Redirige al lobby si hay error
     }
+})
+
+socket.on('disconnect', () => {
+    console.log('Desconectado del servidor');
+    alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
+    window.location.href = "lobby.html"; // Redirige al lobby si se desconecta 
 })
 
 
