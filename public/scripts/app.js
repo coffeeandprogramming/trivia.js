@@ -20,17 +20,18 @@
     }
     // añado listener a los botones de color
     botonesColor.forEach(boton => {
-        boton.addEventListener('click', () => {
+        boton.addEventListener('click', function(){
             this.disabled = true; // Deshabilitar el botón una vez seleccionado
             this.style.display = 'none'; // Ocultar el botón seleccionado
             const colorSeleccionado = boton.textContent;
             
             // Enviar el color seleccionado al servidor
-            socket.emit('seleccionar-color', { color: colorSeleccionado }); // se envia el color en forma de objeto
+            //socket.emit('seleccionar-color', { color: colorSeleccionado }); // se envia el color en forma de objeto
           
             // Oculta la selección de color y mostrar el tablero
             document.getElementById('seleccion-color').style.display = 'none';
-            document.getElementById('tablero').style.display = 'block';    
+            document.getElementById('tablero').style.display = 'block'; 
+            botonDado.hidden = false; // Mostrar el botón de tirar dado, no usamos style display para no interferir en el css  
             
             // Actualiza el mensaje del juego
             mensajeJuego.textContent = `Has seleccionado el color ${colorSeleccionado}. ¡Ahora tira el dado!`;
