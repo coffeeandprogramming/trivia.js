@@ -3,7 +3,7 @@ const router = express.Router()
 
 router.get('/', (req, res) => {
   console.log(req)
-  res.send('Hello World!')
+  res.sendFile('lobby.html', { root: './public' })
 })
 
 router.post('/', (req, res) => {
