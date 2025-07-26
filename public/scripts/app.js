@@ -29,10 +29,12 @@ const botonesColor = document.querySelectorAll('.opcion-color');
 
 
 
+// Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
 socket.emit('join-room', { nombre, color, room }, (response) => {
     if (response.success) {
         console.log('Te uniste a la sala:', response.room);
     }
+    // añado listener a los botones de color
     else {
         console.error('Error al unirse a la sala:', response.message);
         alert(response.message);
@@ -40,11 +42,12 @@ socket.emit('join-room', { nombre, color, room }, (response) => {
     }
 })
 
+//  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
 socket.on('disconnect', () => {
     console.log('Desconectado del servidor');
     alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
-    window.location.href = "lobby.html"; // Redirige al lobby si se desconecta 
-    throw new Error("Desconectado del servidor"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
+    window.location.href = "lobby.html"; // Redirige al lobby 
+    throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
 })
 
 
@@ -57,6 +60,7 @@ for (let i = 1; i <= totalCasillas; i++) {
     casilla.textContent = i;
     listaTablero.appendChild(casilla);
 }
+
 // añado listener a los botones de color
 botonesColor.forEach(boton => {
     boton.addEventListener('click', () => {
