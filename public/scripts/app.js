@@ -1,14 +1,20 @@
-// socket.io para la comunicación en tiempo real
+// Detectar recarga y redirigir, esto lo puse por seguridad y vi mil formas distintas de hacerlo.
+const nav = performance.getEntriesByType("navigation")[0];
+if (nav?.type === "reload") { // el "?" sirva para evitar errores si nav es undefined o null.
+    // borra los datos, por si acaso.
+    sessionStorage.clear();
+    // redirige al lobby
+    window.location.href = "lobby.html"; // cambia de pagina al lobby si se recarga la página.
+    throw new Error("Redirigiendo por recarga"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
+}
+
+// Socket.io para la comunicación bidireccional
 const socket = io();
 
 // Agarro lo de sessionStorage
 const nombre = sessionStorage.getItem('nombre');
 const color = sessionStorage.getItem('color');
 const room = sessionStorage.getItem('room');
-
-//console.log('Conectando al servidor con los datos:', { nombre, color, room });
-
-
 
 // Variables y elementos del DOM
 const listaTablero = document.getElementById('lista-tablero');
@@ -38,6 +44,7 @@ socket.on('disconnect', () => {
     console.log('Desconectado del servidor');
     alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
     window.location.href = "lobby.html"; // Redirige al lobby si se desconecta 
+    throw new Error("Desconectado del servidor"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
 })
 
 
