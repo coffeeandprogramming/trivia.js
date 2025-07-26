@@ -12,11 +12,11 @@ const port = 3000
 // crear sv http (Se necesita crear manualmente el sv para usarlo con socket io)
 const httpServer = createServer(app)
 
-// Inicilización de socket.io
+// inicilización de socket.io
 const io = new Server(httpServer)
 socketHandler(io) // Llama al handler de sockets, le pasa el servidor http para que pueda usarlo.
 
-// Inicialización del servidor (si fuese con el handler (app) crearia el servidor además de escucharlo a posteriori)
+// inicialización del servidor (si fuese con el handler (app) crearia el servidor además de escucharlo a posteriori)
 httpServer.listen(port, () => {
   console.log(`Server is running on ${port}`)
 })
