@@ -8,6 +8,16 @@ if (nav?.type === "reload") { // el "?" sirva para evitar errores si nav es unde
     throw new Error("Redirigiendo por recarga"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
 }
 
+window.addEventListener('beforeunload', (event) => {
+    event.preventDefault(); // Previene el comportamiento por defecto de la recarga o cierre de pestaña
+    alert('Estás a punto de abandonar la página. ¿Estás seguro?'); // Muestra un mensaje de confirmación
+})
+
+window.addEventListener('unload', () => {
+    // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
+    sessionStorage.clear();
+})
+
 // Socket.io para la comunicación bidireccional
 const socket = io();
 
@@ -32,7 +42,7 @@ const botonesColor = document.querySelectorAll('.opcion-color');
 // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
 socket.emit('join-room', { nombre, color, room }, (response) => {
     if (response.success) {
-        console.log('Te uniste a la sala:', response.room);
+        console.log('Te uniste a la sala');
     }
     // añado listener a los botones de color
     else {

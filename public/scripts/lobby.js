@@ -18,5 +18,5 @@ form.addEventListener('submit', (e) => {
     console.log('Guardando datos en localStorage:', { name, color, room });
 
     // Redirijo al tablero
-    window.location.href = "board.html"
+    window.location.href = "board"
 })
