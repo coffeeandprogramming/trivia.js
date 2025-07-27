@@ -17,6 +17,7 @@ window.addEventListener('unload', () => {
     // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
     sessionStorage.clear();
 })
+document.addEventListener('DOMContentLoaded', function() {
 
 // Socket.io para la comunicación bidireccional
 const socket = io();
@@ -95,4 +96,4 @@ botonDado.addEventListener('click', () => {
     socket.emit('tirar-dado');
     mensajeJuego.textContent = 'Tirando dado...';
 });
-
+})
