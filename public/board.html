@@ -17,33 +17,23 @@
 
         <div id="info-jugadores">
             <div class="tarjeta-jugador">
-                <h3>Jugador 1</h3>
+                <h3 id="nombre-jugador1"></h3>
                 <p>Color: <span class="color-ficha" id="color-jugador1"></span></p>
                 <p>Casilla: <span id="posicion-jugador1">1</span></p>
             </div>
             <div class="tarjeta-jugador">
-                <h3>Jugador 2</h3>
+                <h3 id="nombre-jugador2"></h3>
                 <p>Color: <span class="color-ficha" id="color-jugador2"></span></p>
                 <p>Casilla: <span id="posicion-jugador2">1</span></p>
             </div>
         </div>
-
-        <div id="seleccion-color">
-            <ul id="lista-botones">
-                <li><button id="btn-rojo" class="opcion-color">rojo</button></li>
-                <li><button id="btn-azul" class="opcion-color">azul</button></li>
-                <li><button id="btn-verde" class="opcion-color">verde</button></li>
-                <li><button id="btn-amarillo" class="opcion-color">amarillo</button></li>
-            </ul>
-        </div>
-
         <div id="tablero" style="display:none">
             <ul id="lista-tablero">
             </ul>
         </div>
 
         <div id="controles-juego">
-            <p id="mensaje-juego">Selecciona un color para empezar</p>
+            <p id="mensaje-juego">Esperando a los jugadores</p>
             <button id="boton-dado" hidden>Tirar Dado</button>
         </div>
 
