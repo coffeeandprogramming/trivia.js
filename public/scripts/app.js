@@ -28,15 +28,19 @@ const room = sessionStorage.getItem('room');
 
 // Variables y elementos del DOM
 const listaTablero = document.getElementById('lista-tablero');
-const posicionTextoJugador1 = document.getElementById('posicion-jugador1');
-const posicionTextoJugador2 = document.getElementById('posicion-jugador2');
 const mensajeJuego = document.getElementById('mensaje-juego');
 const botonDado = document.getElementById('boton-dado');
 const areaPregunta = document.getElementById('area-pregunta');
 const textoPregunta = document.getElementById('texto-pregunta');
 const botonesRespuesta = document.querySelectorAll('.boton-respuesta');
-const botonesColor = document.querySelectorAll('.opcion-color');
 
+const posicionTextoJugador1 = document.getElementById('posicion-jugador1');
+const nombreJugador1 = document.getElementById('nombre-jugador1');
+const colorJugador1 = document.getElementById('color-jugador1');
+
+const posicionTextoJugador2 = document.getElementById('posicion-jugador2');
+const nombreJugador2 = document.getElementById('nombre-jugador2');
+const colorJugador2 = document.getElementById('color-jugador2');
 
 
 // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
@@ -44,7 +48,6 @@ socket.emit('join-room', { nombre, color, room }, (response) => {
     if (response.success) {
         console.log('Te uniste a la sala');
     }
-    // añado listener a los botones de color
     else {
         console.error('Error al unirse a la sala:', response.message);
         alert(response.message);
@@ -71,25 +74,20 @@ for (let i = 1; i <= totalCasillas; i++) {
     listaTablero.appendChild(casilla);
 }
 
-// añado listener a los botones de color
-botonesColor.forEach(boton => {
-    boton.addEventListener('click', () => {
-        this.disabled = true; // Deshabilitar el botón una vez seleccionado
-        this.style.display = 'none'; // Ocultar el botón seleccionado
-        const colorSeleccionado = boton.textContent;
-
-        // Enviar el color seleccionado al servidor
-        socket.emit('seleccionar-color', { color: colorSeleccionado }); // se envia el color en forma de objeto
-
-        // Oculta la selección de color y mostrar el tablero
-        document.getElementById('seleccion-color').style.display = 'none';
-        document.getElementById('tablero').style.display = 'block';
-
-        // Actualiza el mensaje del juego
-        mensajeJuego.textContent = `Has seleccionado el color ${colorSeleccionado}. ¡Ahora tira el dado!`;
-    });
-})
-
+socket.emit('player-joined', { nombre, color, room }, (data) => {
+    if (data.success) {
+        // Actualiza la tarjeta del jugador 1
+        if (data.jugadores[0]) {
+            nombreJugador1.textContent = data.jugadores[0].nombre;
+            colorJugador1.style.backgroundColor = data.jugadores[0].color;
+        }
+        // Actualiza la tarjeta del jugador 2
+        if (data.jugadores[1]) {
+            nombreJugador2.textContent = data.jugadores[1].nombre;
+            colorJugador2.style.backgroundColor = data.jugadores[1].color;
+        }
+    }
+});
 
 // Envía la acción de tirar el dado al servidor
 botonDado.addEventListener('click', () => {
