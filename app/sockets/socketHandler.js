@@ -48,7 +48,7 @@ export default function socketHandler(io) {
             rooms[data.room].players += 1 // suma el contador de usuarios
             socket.join(data.room) // une al user a la sala 
             // le paso a la funcion callback un objeto de respuesta con success true 
-            callback({ success: true })
+            callback({ success: true , jugadores: rooms[data.room].users }) // Devuelve la lista actualizada de jugadores
             socket.data.ok = true // Si todo sale bien, seteo el ok en true para comprobaciones posteriores.
 
             // Avisa en la sala que se unio un usuario.
