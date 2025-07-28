@@ -109,9 +109,31 @@ socket.on('dado-tirado', (data) => {
     mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
     // acá puedo actualizar el tablero y demas actualizaciones pertinentes
     botonDado.disabled = false; 
+    // si la respuesta es correcta, mover la ficha
+    moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
 });
 
+function moverFicha(jugador, color, viejaPos, nuevaPos) {
+    // Quitar la ficha de la casilla anterior
+    const casillaVieja = document.getElementById('casilla-' + viejaPos);
+    if (casillaVieja) {
+        // Elimina solo la ficha del jugador (si hay varias)
+        const fichas = casillaVieja.querySelectorAll('.ficha-jugador');
+        fichas.forEach(ficha => {
+            if (ficha.dataset.jugador === jugador) ficha.remove();
+        });
+    }
 
+    // Agregar la ficha en la nueva casilla
+    const casillaNueva = document.getElementById('casilla-' + nuevaPos);
+    if (casillaNueva) {
+        const ficha = document.createElement('span');
+        ficha.className = 'ficha-jugador';
+        ficha.style.backgroundColor = color;
+        ficha.dataset.jugador = jugador; // Para identificar la ficha
+        casillaNueva.appendChild(ficha);
+    }
+}
 
 
 })// llave del DOMContentLoaded
