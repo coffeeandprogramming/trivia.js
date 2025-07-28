@@ -51,10 +51,10 @@ export default function socketHandler(io) {
             callback({ success: true , jugadores: rooms[data.room].users }) // Devuelve la lista actualizada de jugadores
             socket.data.ok = true // Si todo sale bien, seteo el ok en true para comprobaciones posteriores.
 
-            // Avisa en la sala que se unio un usuario.
+            // Avisa en la sala que se unio un usuario. envia la lista de jugadores actualizada.
             io.to(data.room).emit('user-joined', {
-                nombre: data.nombre,
-                color: data.color
+                jugadores: rooms[data.room].users
+               
             })
             // Si hay 2 jugadores, inicia el juego
             if (rooms[data.room].players === 2) {
@@ -63,6 +63,15 @@ export default function socketHandler(io) {
                 })
             }
         })
+        socket.on('tirar-dado', () => {
+         const resultado = Math.ceil(Math.random() * 6);
+         // envio al cliente el resultado del dado y quien lo tiró
+         io.to(socket.data.room).emit('dado-tirado', {
+            jugador: socket.data.nombre,
+            res: resultado
+            });
+        });
+
 
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
