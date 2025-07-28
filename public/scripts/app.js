@@ -48,6 +48,7 @@ const colorJugador2 = document.getElementById('color-jugador2');
 socket.emit('join-room', { nombre, color, room }, (response) => {
     if (response.success) {
         console.log('Te uniste a la sala');
+        asignarTarjetas(response);
     }
     else {
         console.error('Error al unirse a la sala:', response.message);
@@ -74,21 +75,16 @@ for (let i = 1; i <= totalCasillas; i++) {
     casilla.textContent = i;
     listaTablero.appendChild(casilla);
 }
-
-socket.emit('player-joined', { nombre, color, room }, (data) => {
-    if (data.success) {
-        // Actualiza la tarjeta del jugador 1
-        if (data.jugadores[0]) {
-            nombreJugador1.textContent = data.jugadores[0].nombre;
-            colorJugador1.style.backgroundColor = data.jugadores[0].color;
-        }
-        // Actualiza la tarjeta del jugador 2
-        if (data.jugadores[1]) {
-            nombreJugador2.textContent = data.jugadores[1].nombre;
-            colorJugador2.style.backgroundColor = data.jugadores[1].color;
-        }
+function asignarTarjetas(data) {
+    if (data.jugadores[0]) {
+        nombreJugador1.textContent = data.jugadores[0].nombre;
+        colorJugador1.style.backgroundColor = data.jugadores[0].color;
     }
-});
+    if (data.jugadores[1]) {
+        nombreJugador2.textContent = data.jugadores[1].nombre;
+        colorJugador2.style.backgroundColor = data.jugadores[1].color;
+    }
+}  
 
 // Envía la acción de tirar el dado al servidor
 botonDado.addEventListener('click', () => {
