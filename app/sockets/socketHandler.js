@@ -64,12 +64,30 @@ export default function socketHandler(io) {
             }
         })
         socket.on('tirar-dado', () => {
-         const resultado = Math.ceil(Math.random() * 6);
-         // envio al cliente el resultado del dado y quien lo tiró
-         io.to(socket.data.room).emit('dado-tirado', {
-            jugador: socket.data.nombre,
+        const sala = rooms[socket.data.room];
+        if (!sala) return;
+
+        // Buscá el usuario que tiró el dado
+        const user = sala.users.find(u => u.nombre === socket.data.nombre);
+        if (!user) return;
+
+        // Si no tiene posición, inicializala en 1
+        if (typeof user.pos !== 'number') user.pos = 1;
+
+        const viejaPos = user.pos;
+        const resultado = Math.ceil(Math.random() * 6);
+        let nuevaPos = viejaPos + resultado;
+        if (nuevaPos > 20) nuevaPos = 20;
+
+        user.pos = nuevaPos;
+
+        io.to(socket.data.room).emit('dado-tirado', {
+            jugador: user.nombre,
+            color: user.color,
+            viejaPos,
+            nuevaPos,
             res: resultado
-            });
+        });
         });
 
 
