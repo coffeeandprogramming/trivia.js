@@ -28,6 +28,7 @@ const color = sessionStorage.getItem('color');
 const room = sessionStorage.getItem('room');
 
 // Variables y elementos del DOM
+const tablero = document.getElementById('tablero');
 const listaTablero = document.getElementById('lista-tablero');
 const mensajeJuego = document.getElementById('mensaje-juego');
 const botonDado = document.getElementById('boton-dado');
@@ -56,6 +57,16 @@ socket.emit('join-room', { nombre, color, room }, (response) => {
         window.location.href = "lobby.html"; // Redirige al lobby si hay error
     }
 })
+
+socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
+    asignarTarjetas(data);
+});
+socket.on('start-game', (data) => {
+    mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
+    // Mostramos el tablero y el botón de tirar dado
+    tablero.style.display = 'block';
+    botonDado.hidden = false;
+});
 
 //  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
 socket.on('disconnect', () => {
@@ -92,4 +103,15 @@ botonDado.addEventListener('click', () => {
     socket.emit('tirar-dado');
     mensajeJuego.textContent = 'Tirando dado...';
 });
-})
+
+// Escucha el evento de tirar el dado y actualiza el mensaje del juego
+socket.on('dado-tirado', (data) => {
+    mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
+    // acá puedo actualizar el tablero y demas actualizaciones pertinentes
+    botonDado.disabled = false; 
+});
+
+
+
+
+})// llave del DOMContentLoaded
