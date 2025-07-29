@@ -118,7 +118,7 @@ h1 {
     background-color: #b2dfdb;
 }
 /* --- ESTILOS DE FICHAS --- */
-.ficha-jugador {
+/*.ficha-jugador {
     position: absolute;
     width: 30px;
     height: 30px;
@@ -138,7 +138,29 @@ h1 {
     background-color: #3f51b5;
     right: 5px;
     top: 5px;
+}*/
+.ficha-jugador {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+    z-index: 2;
 }
+
+/* Ficha del jugador 1: abajo a la izquierda */
+.ficha-jugador.jugador1 {
+    left: 5px;
+    bottom: 5px;
+}
+
+/* Ficha del jugador 2: arriba a la derecha */
+.ficha-jugador.jugador2 {
+    right: 5px;
+    top: 5px;
+}
+
 
 /* --- SECCIÓN DE CONTROLES --- */
 #controles-juego {
