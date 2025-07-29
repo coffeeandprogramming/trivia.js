@@ -66,6 +66,12 @@ socket.on('start-game', (data) => {
     // Mostramos el tablero y el botón de tirar dado
     tablero.style.display = 'block';
     botonDado.hidden = false;
+    // Crear las fichas en la posición inicial
+    if (data.jugadores) {
+        data.jugadores.forEach(jugador => {
+            moverFicha(jugador.nombre, jugador.color, 1, 1);
+        });
+    }
 });
 
 //  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
@@ -78,7 +84,7 @@ socket.on('disconnect', () => {
 
 
 // Bucle para crear las 20 casillas (li) del enunciado
-const totalCasillas = 20;
+const totalCasillas = 22;
 for (let i = 1; i <= totalCasillas; i++) {
     const casilla = document.createElement('li');
     casilla.classList.add('casilla');
