@@ -136,7 +136,7 @@ function moverFicha(jugador, color, viejaPos, nuevaPos) {
             posicionTextoJugador1.innerText = nuevaPos; 
         } else if (jugador === nombreJugador2.textContent) {
             ficha.classList.add('jugador2');
-            posicionTextoJugador1.innerText = nuevaPos;
+            posicionTextoJugador2.innerText = nuevaPos;
         }
         casillaNueva.appendChild(ficha);
     }
