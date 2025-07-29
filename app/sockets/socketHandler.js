@@ -63,6 +63,7 @@ export default function socketHandler(io) {
                 // console.log('Iniciando juego en la sala:', data.room)
                 io.to(data.room).emit('start-game', {
                     message: 'El juego ha comenzado',
+                    jugadores: rooms[data.room].users // Enviá la lista de jugadores con sus posiciones
                 })
             }
         })
