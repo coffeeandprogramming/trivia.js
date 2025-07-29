@@ -133,8 +133,10 @@ function moverFicha(jugador, color, viejaPos, nuevaPos) {
         ficha.dataset.jugador = jugador; // Para identificar la ficha
         if (jugador === nombreJugador1.textContent) {
             ficha.classList.add('jugador1');
+            posicionTextoJugador1.innerText = nuevaPos; 
         } else if (jugador === nombreJugador2.textContent) {
             ficha.classList.add('jugador2');
+            posicionTextoJugador1.innerText = nuevaPos;
         }
         casillaNueva.appendChild(ficha);
     }
