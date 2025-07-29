@@ -122,8 +122,8 @@ function moverFicha(jugador, color, viejaPos, nuevaPos) {
         fichas.forEach(ficha => {
             if (ficha.dataset.jugador === jugador) ficha.remove();
         });
-    }
-
+    } 
+    
     // Agregar la ficha en la nueva casilla
     const casillaNueva = document.getElementById('casilla-' + nuevaPos);
     if (casillaNueva) {
@@ -131,6 +131,11 @@ function moverFicha(jugador, color, viejaPos, nuevaPos) {
         ficha.className = 'ficha-jugador';
         ficha.style.backgroundColor = color;
         ficha.dataset.jugador = jugador; // Para identificar la ficha
+        if (jugador === nombreJugador1.textContent) {
+            ficha.classList.add('jugador1');
+        } else if (jugador === nombreJugador2.textContent) {
+            ficha.classList.add('jugador2');
+        }
         casillaNueva.appendChild(ficha);
     }
 }
