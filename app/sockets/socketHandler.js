@@ -22,7 +22,8 @@ export default function socketHandler(io) {
                 // Si no existe la creo con un vector de usuarios y un contador de jugadores.
                 rooms[data.room] = {
                     users: [],
-                    players: 0
+                    players: 0,
+                    ingame: false
                 }
             }
 
@@ -48,53 +49,55 @@ export default function socketHandler(io) {
             rooms[data.room].players += 1 // suma el contador de usuarios
             socket.join(data.room) // une al user a la sala 
             // le paso a la funcion callback un objeto de respuesta con success true 
-            callback({ success: true , jugadores: rooms[data.room].users }) // Devuelve la lista actualizada de jugadores
+            callback({ success: true, jugadores: rooms[data.room].users }) // Devuelve la lista actualizada de jugadores
             socket.data.ok = true // Si todo sale bien, seteo el ok en true para comprobaciones posteriores.
 
             // Avisa en la sala que se unio un usuario. envia la lista de jugadores actualizada.
             io.to(data.room).emit('user-joined', {
                 jugadores: rooms[data.room].users
-               
+
             })
             // Si hay 2 jugadores, inicia el juego
             if (rooms[data.room].players === 2) {
+                rooms[data.room].ingame = true // Marca la sala como en juego
+                // console.log('Iniciando juego en la sala:', data.room)
                 io.to(data.room).emit('start-game', {
                     message: 'El juego ha comenzado',
                 })
             }
         })
         socket.on('tirar-dado', () => {
-        const sala = rooms[socket.data.room];
-        if (!sala) return;
+            const sala = rooms[socket.data.room];
+            if (!sala) return;
+            if (!sala.ingame) return; // Si no ta en juego, no tiro el dado (Por seguridad).
+            // Buscá el usuario que tiró el dado
+            const user = sala.users.find(u => u.nombre === socket.data.nombre);
+            if (!user) return;
 
-        // Buscá el usuario que tiró el dado
-        const user = sala.users.find(u => u.nombre === socket.data.nombre);
-        if (!user) return;
+            // Si no tiene posición, inicializala en 1
+            if (typeof user.pos !== 'number') user.pos = 1;
 
-        // Si no tiene posición, inicializala en 1
-        if (typeof user.pos !== 'number') user.pos = 1;
+            const viejaPos = user.pos;
+            const resultado = Math.ceil(Math.random() * 6);
+            let nuevaPos = viejaPos + resultado;
+            if (nuevaPos > 22) nuevaPos = 22;
 
-        const viejaPos = user.pos;
-        const resultado = Math.ceil(Math.random() * 6);
-        let nuevaPos = viejaPos + resultado;
-        if (nuevaPos > 20) nuevaPos = 20;
+            user.pos = nuevaPos;
 
-        user.pos = nuevaPos;
-
-        io.to(socket.data.room).emit('dado-tirado', {
-            jugador: user.nombre,
-            color: user.color,
-            viejaPos,
-            nuevaPos,
-            res: resultado
-        });
+            io.to(socket.data.room).emit('dado-tirado', {
+                jugador: user.nombre,
+                color: user.color,
+                viejaPos,
+                nuevaPos,
+                res: resultado
+            });
         });
 
 
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
             console.log('Cliente desconectado')
-            const sala = rooms[socket.data.room]
+            const sala = rooms[socket.data.room];
 
             if (!sala) return // Si la sala no existe, retorno.
             // Si el socket.data.ok no es true, significa que no se unio a la sala, por lo que no hago nada.
