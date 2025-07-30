@@ -36,6 +36,11 @@ export default function socketHandler(io) {
             }
 
 
+            // Si esta en juego la partida, no se puede unir.
+            if (rooms[data.room].ingame) {
+                return callback({ success: false, message: 'Partida en juego' })
+            }
+
             // Si la sala existe, verifico si el color ya esta ocupado
             if ((rooms[data.room].players >= 1) && (rooms[data.room].users.some(user => user.color === data.color))) {
                 return callback({ success: false, message: 'Color ocupado' })
@@ -72,7 +77,7 @@ export default function socketHandler(io) {
                 })
             }
         })
-        function asignarPreguntas(){
+        function asignarPreguntas() {
             for (let i = 1; i <= 20; i++) {
                 const sala = rooms[socket.data.room];
                 if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
@@ -89,8 +94,8 @@ export default function socketHandler(io) {
             }
 
         }
-            
-        
+
+
 
         socket.on('tirar-dado', () => {
             const sala = rooms[socket.data.room];
