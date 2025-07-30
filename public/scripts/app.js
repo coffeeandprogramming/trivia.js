@@ -92,13 +92,18 @@ document.addEventListener('DOMContentLoaded', function () {
         casilla.classList.add('casilla');
         casilla.id = 'casilla-' + i;
         casilla.textContent = i;
-        socket.on('pregunta-asignada', (data) => {
-            casilla.dataset.idPregunta = data.ID; // Asigna el ID de la pregunta a la casilla
-            casilla.dataset.pregunta = data.pregunta; // Asigna la pregunta a la casilla
-            casilla.dataset.opciones = JSON.stringify(data.opciones); // Asigna las opciones a la casilla, lo parsea a json string porque no se puede asignar un array directamente a un atributo de un elemento HTML.
-        });
         listaTablero.appendChild(casilla);
     }
+
+    // Escucha el evento de pregunta asignada y actualiza la casilla correspondiente
+    socket.on('pregunta-asignada', (data) => {
+        const casilla = document.getElementById('casilla-' + data.casillaID);
+        if (!casilla) return; // Si la casilla no existe, no hago nada. No deberia no existir pero por si acaso lo agrego.
+        casilla.dataset.idPregunta = data.ID; // Asigna el ID de la pregunta a la casilla
+        casilla.dataset.pregunta = data.pregunta; // Asigna la pregunta a la casilla
+        casilla.dataset.opciones = JSON.stringify(data.opciones); // Asigna las opciones a la casilla, lo parsea a json string porque no se puede asignar un array directamente a un atributo de un elemento HTML.
+    });
+
 
     function asignarTarjetas(data) {
         if (data.jugadores[0]) {
