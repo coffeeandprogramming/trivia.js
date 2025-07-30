@@ -64,14 +64,15 @@ export default function socketHandler(io) {
             if (rooms[data.room].players === 2) {
                 rooms[data.room].ingame = true // Marca la sala como en juego
                 // console.log('Iniciando juego en la sala:', data.room)
+
+                asignarPreguntas(); // Asigna preguntas a las casillas del tablero
                 io.to(data.room).emit('start-game', {
                     message: 'El juego ha comenzado',
                     jugadores: rooms[data.room].users // Enviá la lista de jugadores con sus posiciones
                 })
             }
         })
-
-        socket.on('asignar-preguntas', () => {
+        function asignarPreguntas(){
             for (let i = 1; i <= 20; i++) {
                 const sala = rooms[socket.data.room];
                 if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
@@ -87,7 +88,9 @@ export default function socketHandler(io) {
                 io.to(socket.data.room).emit('pregunta-asignada', preguntaFront);
             }
 
-        });
+        }
+            
+        
 
         socket.on('tirar-dado', () => {
             const sala = rooms[socket.data.room];
