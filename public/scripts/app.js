@@ -9,7 +9,7 @@ if (nav?.type === "reload") { // el "?" sirva para evitar errores si nav es unde
 }
 
 window.addEventListener('beforeunload', (event) => {
-    event.preventDefault(); // Previene el comportamiento por defecto de la recarga o cierre de pestaña
+    event.preventDefault(); // Prviene el comportamiento por defecto de la recarga o cierre de pestaña
     alert('Estás a punto de abandonar la página. ¿Estás seguro?'); // Muestra un mensaje de confirmación
 })
 
