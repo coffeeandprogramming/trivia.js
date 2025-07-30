@@ -1,27 +1,212 @@
 [
     {
+        "ID": 1,
         "pregunta": "¿En qué año se lanzó la primera versión de JavaScript?",
-        "opciones": ["1995", "1998", "2001", "2005"],
+        "opciones": [
+            "1995",
+            "1998",
+            "2001"
+        ],
         "respuestaCorrecta": "1995"
     },
     {
+        "ID": 2,
         "pregunta": "¿Qué lenguaje se usa para dar estilo a las páginas web?",
-        "opciones": ["HTML", "CSS", "Python", "SQL"],
+        "opciones": [
+            "HTML",
+            "CSS",
+            "Python"
+        ],
         "respuestaCorrecta": "CSS"
     },
     {
+        "ID": 3,
         "pregunta": "¿Cuál de los siguientes no es un tipo de dato en JavaScript?",
-        "opciones": ["String", "Boolean", "Float", "Object"],
+        "opciones": [
+            "String",
+            "Boolean",
+            "Float"
+        ],
         "respuestaCorrecta": "Float"
     },
     {
+        "ID": 4,
         "pregunta": "¿Qué método se usa para seleccionar un elemento por su ID en el DOM?",
-        "opciones": ["querySelector()", "getElementById()", "getElementsById()", "selectId()"],
+        "opciones": [
+            "querySelector()",
+            "getElementById()",
+            "getElementsById()"
+        ],
         "respuestaCorrecta": "getElementById()"
     },
     {
+        "ID": 5,
         "pregunta": "¿Qué significa DOM?",
-        "opciones": ["Data Object Model", "Document Original Model", "Document Object Model", "Digital Object Model"],
+        "opciones": [
+            "Data Object Model",
+            "Document Original Model",
+            "Document Object Model"
+        ],
         "respuestaCorrecta": "Document Object Model"
+    },
+    {
+        "ID": 6,
+        "pregunta": "¿Cuál es el símbolo para comentar una línea en JavaScript?",
+        "opciones": [
+            "//",
+            "#",
+            "/*"
+        ],
+        "respuestaCorrecta": "//"
+    },
+    {
+        "ID": 7,
+        "pregunta": "¿Qué es un callback en JavaScript?",
+        "opciones": [
+            "Una función que se llama después de otra función",
+            "Un tipo de variable",
+            "Un objeto del DOM"
+        ],
+        "respuestaCorrecta": "Una función que se llama después de otra función"
+    },
+    {
+        "ID": 8,
+        "pregunta": "¿Qué es JSON?",
+        "opciones": [
+            "JavaScript Object Notation",
+            "JavaScript Online Network",
+            "JavaScript Open Notation"
+        ],
+        "respuestaCorrecta": "JavaScript Object Notation"
+    },
+    {
+        "ID": 9,
+        "pregunta": "¿Cómo se declara una variable en JavaScript?",
+        "opciones": [
+            "var nombre;",
+            "variable nombre;",
+            "$nombre;"
+        ],
+        "respuestaCorrecta": "var nombre;"
+    },
+    {
+        "ID": 10,
+        "pregunta": "¿Qué método se usa para convertir un objeto a una cadena JSON?",
+        "opciones": [
+            "JSON.stringify()",
+            "JSON.parse()",
+            "JSON.convert()"
+        ],
+        "respuestaCorrecta": "JSON.stringify()"
+    },
+    {
+        "ID": 11,
+        "pregunta": "¿Qué es un evento en JavaScript?",
+        "opciones": [
+            "Una acción que ocurre en el navegador",
+            "Un tipo de variable",
+            "Un objeto del DOM"
+        ],
+        "respuestaCorrecta": "Una acción que ocurre en el navegador"
+    },
+    {
+        "ID": 12,
+        "pregunta": "¿Cómo se define una función en JavaScript?",
+        "opciones": [
+            "function nombre() {}",
+            "def nombre() {}",
+            "func nombre() {}"
+        ],
+        "respuestaCorrecta": "function nombre() {}"
+    },
+    {
+        "ID": 13,
+        "pregunta": "¿Qué es un objeto en JavaScript?",
+        "opciones": [
+            "Una colección de propiedades y métodos",
+            "Un tipo de dato primitivo",
+            "Una función especial"
+        ],
+        "respuestaCorrecta": "Una colección de propiedades y métodos"
+    },
+    {
+        "ID": 14,
+        "pregunta": "¿Qué es una promesa en JavaScript?",
+        "opciones": [
+            "Un objeto que representa un valor que puede estar disponible ahora, o en el futuro, o nunca",
+            "Una función que se ejecuta inmediatamente",
+            "Un tipo de dato primitivo"
+        ],
+        "respuestaCorrecta": "Un objeto que representa un valor que puede estar disponible ahora, o en el futuro, o nunca"
+    },
+    {
+        "ID": 15,
+        "pregunta": "¿Cómo se accede a un elemento HTML por su clase en JavaScript?",
+        "opciones": [
+            "document.getElementsByClassName()",
+            "document.querySelectorAll()",
+            "document.getElementByClass()"
+        ],
+        "respuestaCorrecta": "document.getElementsByClassName()"
+    },
+    {
+        "ID": 16,
+        "pregunta": "¿Qué es un bucle for en JavaScript?",
+        "opciones": [
+            "Una estructura de control que repite un bloque de código un número específico de veces",
+            "Una función que se ejecuta una vez",
+            "Un tipo de dato primitivo"
+        ],
+        "respuestaCorrecta": "Una estructura de control que repite un bloque de código un número específico de veces"
+    },
+    {
+        "ID": 17,
+        "pregunta": "¿Qué es un array en JavaScript?",
+        "opciones": [
+            "Una colección ordenada de elementos",
+            "Un tipo de dato primitivo",
+            "Una función especial"
+        ],
+        "respuestaCorrecta": "Una colección ordenada de elementos"
+    },
+    {
+        "ID": 18,
+        "pregunta": "¿Cómo se declara una constante en JavaScript?",
+        "opciones": [
+            "const nombre = valor;",
+            "constant nombre = valor;",
+            "let nombre = valor;"
+        ],
+        "respuestaCorrecta": "const nombre = valor;"
+    },
+    {
+        "ID": 19,
+        "pregunta": "¿Qué es un módulo en JavaScript?",
+        "opciones": [
+            "Un archivo que contiene código JavaScript reutilizable",
+            "Un tipo de dato primitivo",
+            "Una función especial"
+        ],
+        "respuestaCorrecta": "Un archivo que contiene código JavaScript reutilizable"
+    },
+    {
+        "ID": 20,
+        "pregunta": "¿Cómo se maneja un error en JavaScript?",
+        "opciones": [
+            "try...catch",
+            "error()",
+            "throw"
+        ],
+        "respuestaCorrecta": "try...catch"
+    },
+    {
+        "ID": 21,
+        "pregunta": "¿Qué es el 'this' en JavaScript?",
+        "opciones": [
+            "Una referencia al objeto actual",
+            "Un tipo de dato primitivo",
+            "Una función especial"
+        ],
+        "respuestaCorrecta": "Una referencia al objeto actual"
     }
 ]

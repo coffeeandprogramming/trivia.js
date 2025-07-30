@@ -17,136 +17,144 @@ window.addEventListener('unload', () => {
     // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
     sessionStorage.clear();
 })
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
 
-// Socket.io para la comunicación bidireccional
-const socket = io();
+    // Socket.io para la comunicación bidireccional
+    const socket = io();
 
-// Agarro lo de sessionStorage
-const nombre = sessionStorage.getItem('nombre');
-const color = sessionStorage.getItem('color');
-const room = sessionStorage.getItem('room');
+    // Agarro lo de sessionStorage
+    const nombre = sessionStorage.getItem('nombre');
+    const color = sessionStorage.getItem('color');
+    const room = sessionStorage.getItem('room');
 
-// Variables y elementos del DOM
-const tablero = document.getElementById('tablero');
-const listaTablero = document.getElementById('lista-tablero');
-const mensajeJuego = document.getElementById('mensaje-juego');
-const botonDado = document.getElementById('boton-dado');
-const areaPregunta = document.getElementById('area-pregunta');
-const textoPregunta = document.getElementById('texto-pregunta');
-const botonesRespuesta = document.querySelectorAll('.boton-respuesta');
+    // Variables y elementos del DOM
+    const tablero = document.getElementById('tablero');
+    const listaTablero = document.getElementById('lista-tablero');
+    const mensajeJuego = document.getElementById('mensaje-juego');
+    const botonDado = document.getElementById('boton-dado');
+    const areaPregunta = document.getElementById('area-pregunta');
+    const textoPregunta = document.getElementById('texto-pregunta');
+    const botonesRespuesta = document.querySelectorAll('.boton-respuesta');
 
-const posicionTextoJugador1 = document.getElementById('posicion-jugador1');
-const nombreJugador1 = document.getElementById('nombre-jugador1');
-const colorJugador1 = document.getElementById('color-jugador1');
+    const posicionTextoJugador1 = document.getElementById('posicion-jugador1');
+    const nombreJugador1 = document.getElementById('nombre-jugador1');
+    const colorJugador1 = document.getElementById('color-jugador1');
 
-const posicionTextoJugador2 = document.getElementById('posicion-jugador2');
-const nombreJugador2 = document.getElementById('nombre-jugador2');
-const colorJugador2 = document.getElementById('color-jugador2');
-
-
-// Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
-socket.emit('join-room', { nombre, color, room }, (response) => {
-    if (response.success) {
-        console.log('Te uniste a la sala');
-        asignarTarjetas(response);
-    }
-    else {
-        console.error('Error al unirse a la sala:', response.message);
-        alert(response.message);
-        window.location.href = "lobby.html"; // Redirige al lobby si hay error
-    }
-})
-
-socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
-    asignarTarjetas(data);
-});
-socket.on('start-game', (data) => {
-    mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
-    // Mostramos el tablero y el botón de tirar dado
-    tablero.style.display = 'block';
-    botonDado.hidden = false;
-    // Crear las fichas en la posición inicial
-    if (data.jugadores) {
-        data.jugadores.forEach(jugador => {
-            moverFicha(jugador.nombre, jugador.color, 1, 1);
-        });
-    }
-});
-
-//  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
-socket.on('disconnect', () => {
-    console.log('Desconectado del servidor');
-    alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
-    window.location.href = "lobby.html"; // Redirige al lobby 
-    throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
-})
+    const posicionTextoJugador2 = document.getElementById('posicion-jugador2');
+    const nombreJugador2 = document.getElementById('nombre-jugador2');
+    const colorJugador2 = document.getElementById('color-jugador2');
 
 
-// Bucle para crear las 20 casillas (li) del enunciado
-const totalCasillas = 22;
-for (let i = 1; i <= totalCasillas; i++) {
-    const casilla = document.createElement('li');
-    casilla.classList.add('casilla');
-    casilla.id = 'casilla-' + i;
-    casilla.textContent = i;
-    listaTablero.appendChild(casilla);
-}
-function asignarTarjetas(data) {
-    if (data.jugadores[0]) {
-        nombreJugador1.textContent = data.jugadores[0].nombre;
-        colorJugador1.style.backgroundColor = data.jugadores[0].color;
-    }
-    if (data.jugadores[1]) {
-        nombreJugador2.textContent = data.jugadores[1].nombre;
-        colorJugador2.style.backgroundColor = data.jugadores[1].color;
-    }
-}  
-
-// Envía la acción de tirar el dado al servidor
-botonDado.addEventListener('click', () => {
-    botonDado.disabled = true;
-    socket.emit('tirar-dado');
-    mensajeJuego.textContent = 'Tirando dado...';
-});
-
-// Escucha el evento de tirar el dado y actualiza el mensaje del juego
-socket.on('dado-tirado', (data) => {
-    mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
-    // acá puedo actualizar el tablero y demas actualizaciones pertinentes
-    botonDado.disabled = false; 
-    // si la respuesta es correcta, mover la ficha
-    moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
-});
-
-function moverFicha(jugador, color, viejaPos, nuevaPos) {
-    // Quitar la ficha de la casilla anterior
-    const casillaVieja = document.getElementById('casilla-' + viejaPos);
-    if (casillaVieja) {
-        // Elimina solo la ficha del jugador (si hay varias)
-        const fichas = casillaVieja.querySelectorAll('.ficha-jugador');
-        fichas.forEach(ficha => {
-            if (ficha.dataset.jugador === jugador) ficha.remove();
-        });
-    } 
-    
-    // Agregar la ficha en la nueva casilla
-    const casillaNueva = document.getElementById('casilla-' + nuevaPos);
-    if (casillaNueva) {
-        const ficha = document.createElement('span');
-        ficha.className = 'ficha-jugador';
-        ficha.style.backgroundColor = color;
-        ficha.dataset.jugador = jugador; // Para identificar la ficha
-        if (jugador === nombreJugador1.textContent) {
-            ficha.classList.add('jugador1');
-            posicionTextoJugador1.innerText = nuevaPos; 
-        } else if (jugador === nombreJugador2.textContent) {
-            ficha.classList.add('jugador2');
-            posicionTextoJugador2.innerText = nuevaPos;
+    // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
+    socket.emit('join-room', { nombre, color, room }, (response) => {
+        if (response.success) {
+            console.log('Te uniste a la sala');
+            asignarTarjetas(response);
         }
-        casillaNueva.appendChild(ficha);
+        else {
+            console.error('Error al unirse a la sala:', response.message);
+            alert(response.message);
+            window.location.href = "lobby.html"; // Redirige al lobby si hay error
+        }
+    })
+
+    socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
+        asignarTarjetas(data);
+    });
+    socket.on('start-game', (data) => {
+        mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
+        // Pide al servidor que asigne preguntas a las casillas del tablero
+        socket.emit('asignar-preguntas');
+        // Mostramos el tablero y el botón de tirar dado
+        tablero.style.display = 'block';
+        botonDado.hidden = false;
+        // Crear las fichas en la posición inicial
+        if (data.jugadores) {
+            data.jugadores.forEach(jugador => {
+                moverFicha(jugador.nombre, jugador.color, 1, 1);
+            });
+        }
+    });
+
+    //  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
+    socket.on('disconnect', () => {
+        console.log('Desconectado del servidor');
+        alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
+        window.location.href = "lobby.html"; // Redirige al lobby 
+        throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
+    })
+
+
+    // Bucle para crear las 20 casillas (li) del enunciado
+    const totalCasillas = 22;
+    for (let i = 1; i <= totalCasillas; i++) {
+        const casilla = document.createElement('li');
+        casilla.classList.add('casilla');
+        casilla.id = 'casilla-' + i;
+        casilla.textContent = i;
+        socket.on('pregunta-asignada', (data) => {
+            casilla.dataset.idPregunta = data.ID; // Asigna el ID de la pregunta a la casilla
+            casilla.dataset.pregunta = data.pregunta; // Asigna la pregunta a la casilla
+            casilla.dataset.opciones = JSON.stringify(data.opciones); // Asigna las opciones a la casilla, lo parsea a json string porque no se puede asignar un array directamente a un atributo de un elemento HTML.
+        });
+        listaTablero.appendChild(casilla);
     }
-}
+
+    function asignarTarjetas(data) {
+        if (data.jugadores[0]) {
+            nombreJugador1.textContent = data.jugadores[0].nombre;
+            colorJugador1.style.backgroundColor = data.jugadores[0].color;
+        }
+        if (data.jugadores[1]) {
+            nombreJugador2.textContent = data.jugadores[1].nombre;
+            colorJugador2.style.backgroundColor = data.jugadores[1].color;
+        }
+    }
+
+    // Envía la acción de tirar el dado al servidor
+    botonDado.addEventListener('click', () => {
+        botonDado.disabled = true;
+        socket.emit('tirar-dado');
+        mensajeJuego.textContent = 'Tirando dado...';
+    });
+
+    // Escucha el evento de tirar el dado y actualiza el mensaje del juego
+    socket.on('dado-tirado', (data) => {
+        mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
+        // acá puedo actualizar el tablero y demas actualizaciones pertinentes
+        botonDado.disabled = false;
+        // si la respuesta es correcta, mover la ficha
+        moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
+    });
+
+    function moverFicha(jugador, color, viejaPos, nuevaPos) {
+        // Quitar la ficha de la casilla anterior
+        const casillaVieja = document.getElementById('casilla-' + viejaPos);
+        if (casillaVieja) {
+            // Elimina solo la ficha del jugador (si hay varias)
+            const fichas = casillaVieja.querySelectorAll('.ficha-jugador');
+            fichas.forEach(ficha => {
+                if (ficha.dataset.jugador === jugador) ficha.remove();
+            });
+        }
+
+        // Agregar la ficha en la nueva casilla
+        const casillaNueva = document.getElementById('casilla-' + nuevaPos);
+        if (casillaNueva) {
+            const ficha = document.createElement('span');
+            ficha.className = 'ficha-jugador';
+            ficha.style.backgroundColor = color;
+            ficha.dataset.jugador = jugador; // Para identificar la ficha
+            if (jugador === nombreJugador1.textContent) {
+                ficha.classList.add('jugador1');
+                posicionTextoJugador1.innerText = nuevaPos;
+            } else if (jugador === nombreJugador2.textContent) {
+                ficha.classList.add('jugador2');
+                posicionTextoJugador2.innerText = nuevaPos;
+            }
+            casillaNueva.appendChild(ficha);
+        }
+    }
 
 
 })// llave del DOMContentLoaded

@@ -1,4 +1,6 @@
+import preguntasArray from "../../data/preguntas.json" with { type: 'json' };
 export default function socketHandler(io) {
+
 
     const rooms = {} // Los objetos se pueden usar como una suerte de vector sin indice.
 
@@ -23,7 +25,8 @@ export default function socketHandler(io) {
                 rooms[data.room] = {
                     users: [],
                     players: 0,
-                    ingame: false
+                    ingame: false,
+                    preguntasDisponibles: [...preguntasArray] // Copia las preguntas del objeto a la sala esto lo hago por escalabilidad y porque hay que descartar las preguntas usadas.
                 }
             }
 
@@ -67,6 +70,25 @@ export default function socketHandler(io) {
                 })
             }
         })
+
+        socket.on('asignar-preguntas', () => {
+            for (let i = 1; i <= 20; i++) {
+                const sala = rooms[socket.data.room];
+                if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
+                const randomIndex = Math.floor(Math.random() * sala.preguntasDisponibles.length);
+                const pregunta = sala.preguntasDisponibles.splice(randomIndex, 1)[0]; // Asigna y elimina la pregunta del array de preguntas disponibles
+                const preguntaFront = {
+                    casillaID: i, // ID de la casilla
+                    ID: pregunta.ID,
+                    pregunta: pregunta.pregunta,
+                    opciones: pregunta.opciones
+                }
+                // Envia la pregunta al cliente
+                io.to(socket.data.room).emit('pregunta-asignada', preguntaFront);
+            }
+
+        });
+
         socket.on('tirar-dado', () => {
             const sala = rooms[socket.data.room];
             if (!sala) return;
