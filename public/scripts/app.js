@@ -131,11 +131,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Escucha el evento de tirar el dado y actualiza el mensaje del juego
     socket.on('dado-tirado', (data) => {
+        const casilla = document.getElementById('casilla-' + data.nuevaPos);
         mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
         // acá puedo actualizar el tablero y demas actualizaciones pertinentes
         botonDado.disabled = false;
+
+        marcarCasilla(data.color, data.nuevaPos, true); // Marca la casilla con el color del jugador
+        mostrarPregunta(casilla.dataset.pregunta, JSON.parse(casilla.dataset.opciones), casilla); // Muestra la pregunta y las opciones
         // si la respuesta es correcta, mover la ficha
-        moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
+        //moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
+        marcarCasilla(data.color, data.viejaPos, false); // Limpia la casilla anterior
     });
 
     function moverFicha(jugador, color, viejaPos, nuevaPos) {
@@ -167,5 +172,36 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function marcarCasilla(color, nuevaPos, marcar) {
+        const casilla = document.getElementById('casilla-' + nuevaPos);
+        if (marcar) {
+            casilla.style.backgroundColor = color; // Marca la casilla con el color del jugador
+        }
+        else {
+            casilla.style.backgroundColor = ''; // Limpia el color de la casilla
+        }
+    }
+
+    function mostrarPregunta(pregunta, opciones, casilla) {
+        textoPregunta.textContent = pregunta; // Muestra la pregunta en el área de preguntas
+        areaPregunta.style.display = 'block'; // Muestra el área de preguntas
+        botonesRespuesta.forEach((boton, index) => {
+            boton.textContent = opciones[index]; // Asigna las opciones a los botones
+            boton.onclick = () => {
+                socket.emit('respuesta-pregunta', JSON.stringify({ ID: casilla.dataset.idPregunta, opcion: opciones[index] }));
+                areaPregunta.style.display = 'none'; // Oculta el área de preguntas después de responder
+            };
+        });
+    }
+
+    socket.on('respuesta-comprobacion', (data) => {
+        if (data.correcta) {
+            mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta correcta
+            // Mueve la ficha del jugador si la respuesta es correcta
+            moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
+        } else {
+            mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta incorrecta
+        }
+    });
 
 })// llave del DOMContentLoaded

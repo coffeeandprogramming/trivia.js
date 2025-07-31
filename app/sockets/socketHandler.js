@@ -126,7 +126,7 @@ export default function socketHandler(io) {
 
             //Lógica para determinar el siguiente turno
             let nextPlayerName = null;
-            if (sala.users.length === 2) { 
+            if (sala.users.length === 2) {
                 // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
                 if (sala.users[0].nombre === socket.data.nombre) {
                     nextPlayerName = sala.users[1].nombre;
@@ -155,8 +155,16 @@ export default function socketHandler(io) {
             const pregunta = preguntasArray.find(p => p.ID === data.ID);
             //if (!pregunta) return; // Si la pregunta no existe, retorno.
             if (data.opcion == pregunta.respuestaCorrecta) {
-                socket.emit('respuesta-correcta', {
+                socket.emit('respuesta-comprobacion', {
                     mensaje: 'Respuesta correcta',
+                    correcta: true,
+                    casillaID: data.casillaID
+                });
+            }
+            else {
+                socket.emit('respuesta-comprobacion', {
+                    mensaje: 'Respuesta incorrecta',
+                    correcta: false,
                     casillaID: data.casillaID
                 });
             }
