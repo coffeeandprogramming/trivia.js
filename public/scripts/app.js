@@ -91,7 +91,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const casilla = document.createElement('li');
         casilla.classList.add('casilla');
         casilla.id = 'casilla-' + i;
-        casilla.textContent = i;
+        if (i === 1) {
+            casilla.textContent = '🚪'; // Casilla de Salida/Entrada
+        } else if (i === 22) {
+            casilla.textContent = '🏆'; // Casilla de Llegada
+        } else {
+            casilla.textContent = i - 1;
+        }
         listaTablero.appendChild(casilla);
     }
 
