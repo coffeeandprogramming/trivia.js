@@ -2,7 +2,7 @@
 const nav = performance.getEntriesByType("navigation")[0];
 if (nav?.type === "reload") { // el "?" sirva para evitar errores si nav es undefined o null.
     // borra los datos, por si acaso.
-    sessionStorage.clear();
+    sessionStorage.clear(); //
     // redirige al lobby
     window.location.href = "lobby.html"; // cambia de pagina al lobby si se recarga la página.
     throw new Error("Redirigiendo por recarga"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
@@ -15,7 +15,7 @@ window.addEventListener('beforeunload', (event) => {
 
 window.addEventListener('unload', () => {
     // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
-    sessionStorage.clear();
+    sessionStorage.clear(); //
 })
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -61,13 +61,23 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
         asignarTarjetas(data);
     });
+
     socket.on('start-game', (data) => {
+        console.log('data recibida en start-game:', data);
         mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
-        // Pide al servidor que asigne preguntas a las casillas del tablero
-        socket.emit('asignar-preguntas');
         // Mostramos el tablero y el botón de tirar dado
         tablero.style.display = 'block';
-        botonDado.hidden = false;
+        
+        // Habilitar/deshabilitar el botón del dado según el turno inicial
+        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
+            botonDado.disabled = false;
+            mensajeJuego.textContent = '¡Es tu turno! Tira el dado.';
+        } else {
+            botonDado.disabled = true;
+            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`; // Modificado
+        }
+        botonDado.hidden = false;// sea una u otra, el boton de dado se muestra siempre que se inicie el juego.
+        
         // Crear las fichas en la posición inicial
         if (data.jugadores) {
             data.jugadores.forEach(jugador => {
@@ -80,7 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('disconnect', () => {
         console.log('Desconectado del servidor');
         alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
-        window.location.href = "lobby.html"; // Redirige al lobby 
+        sessionStorage.clear(); // Limpia la sesión también en caso de desconexión
+        window.location.href = "lobby.html"; // Redirige al lobby
         throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
     })
 
@@ -124,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Envía la acción de tirar el dado al servidor
     botonDado.addEventListener('click', () => {
-        botonDado.disabled = true;
+        botonDado.disabled = true; // Deshabilita el botón inmediatamente para evitar clics múltiples
         socket.emit('tirar-dado');
         mensajeJuego.textContent = 'Tirando dado...';
     });
@@ -133,12 +144,20 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('dado-tirado', (data) => {
         mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
         // acá puedo actualizar el tablero y demas actualizaciones pertinentes
-        botonDado.disabled = false;
-        // si la respuesta es correcta, mover la ficha
+        
         moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
+
+        // Actualiza el mensaje del turno
+        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
+            mensajeJuego.textContent += ' ¡Es tu turno! Tira el dado.';
+            botonDado.disabled = false; // Habilita el botón si es tu turno
+        } else {
+            mensajeJuego.textContent += ` Es el turno de ${data.turnoActual}.`; // Modificado
+            botonDado.disabled = true; // Deshabilita el botón si no es tu turno
+        }
     });
 
-    function moverFicha(jugador, color, viejaPos, nuevaPos) {
+     function moverFicha(jugador, color, viejaPos, nuevaPos) {
         // Quitar la ficha de la casilla anterior
         const casillaVieja = document.getElementById('casilla-' + viejaPos);
         if (casillaVieja) {
