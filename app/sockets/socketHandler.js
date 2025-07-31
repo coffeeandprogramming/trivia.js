@@ -26,7 +26,8 @@ export default function socketHandler(io) {
                     users: [],
                     players: 0,
                     ingame: false,
-                    preguntasDisponibles: [...preguntasArray], // Copia las preguntas del objeto a la sala esto lo hago por escalabilidad y porque hay que descartar las preturnoActual: null // Añadimos la propiedad para el turno actual
+                    preguntasDisponibles: [...preguntasArray], // Copia las preguntas del objeto a la sala, esto lo hago por escalabilidad y porque hay que descartar las preguntas usadas.
+                    turnoActual: null
                 }
             }
 
@@ -108,7 +109,7 @@ export default function socketHandler(io) {
             if (!sala.ingame) return; // Si no ta en juego, no tiro el dado (Por seguridad).
 
             // Si el nombre del jugador que emite el evento no es el mismo que el jugador del turno actual, ignorar la solicitud.
-            if (sala.currentTurnPlayerName !== socket.data.nombre) {
+            if (sala.turnoActual !== socket.data.nombre) {
                 console.log(`${socket.data.nombre} intentó tirar el dado fuera de su turno.`);
                 return;
             }
@@ -125,18 +126,18 @@ export default function socketHandler(io) {
             user.pos = nuevaPos;
 
             //Lógica para determinar el siguiente turno
-            let nextPlayerName = null;
+            let jugadorProximo = null;
             if (sala.users.length === 2) {
                 // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
                 if (sala.users[0].nombre === socket.data.nombre) {
-                    nextPlayerName = sala.users[1].nombre;
+                    jugadorProximo = sala.users[1].nombre;
                 }
                 // Si el jugador actual es el segundo en la lista (índice 1), el siguiente es el primero (índice 0)
                 else {
-                    nextPlayerName = sala.users[0].nombre;
+                    jugadorProximo = sala.users[0].nombre;
                 }
             }
-            sala.currentTurnPlayerName = nextPlayerName; // Actualiza el nombre del jugador en turno
+            sala.turnoActual = jugadorProximo; // Actualiza el nombre del jugador en turno
 
             io.to(socket.data.room).emit('dado-tirado', {
                 jugador: user.nombre,
