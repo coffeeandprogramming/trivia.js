@@ -26,7 +26,7 @@ export default function socketHandler(io) {
                     users: [],
                     players: 0,
                     ingame: false,
-                    preguntasDisponibles: [...preguntasArray] // Copia las preguntas del objeto a la sala esto lo hago por escalabilidad y porque hay que descartar las preguntas usadas.
+                    preguntasDisponibles: [...preguntasArray], // Copia las preguntas del objeto a la sala esto lo hago por escalabilidad y porque hay que descartar las preturnoActual: null // Añadimos la propiedad para el turno actual
                 }
             }
 
@@ -50,7 +50,8 @@ export default function socketHandler(io) {
             // Creo un objeto con los datos del user
             const userNuevo = {
                 nombre: data.nombre,
-                color: data.color
+                color: data.color,
+                pos: 1
             }
 
             rooms[data.room].users.push(userNuevo) // agrega al user al vector de usuarios de la sala
@@ -70,10 +71,14 @@ export default function socketHandler(io) {
                 rooms[data.room].ingame = true // Marca la sala como en juego
                 // console.log('Iniciando juego en la sala:', data.room)
 
+                // Asignar el turno al primer jugador que se unió
+                rooms[data.room].turnoActual = rooms[data.room].users[0].nombre; // El primer jugador de la lista inicia el turno
+
                 asignarPreguntas(); // Asigna preguntas a las casillas del tablero
                 io.to(data.room).emit('start-game', {
                     message: 'El juego ha comenzado',
-                    jugadores: rooms[data.room].users // Enviá la lista de jugadores con sus posiciones
+                    jugadores: rooms[data.room].users, // Enviá la lista de jugadores con sus posiciones
+                    turnoActual: rooms[data.room].turnoActual // Envía el nombre del jugador en turno
                 })
             }
         })
@@ -101,12 +106,16 @@ export default function socketHandler(io) {
             const sala = rooms[socket.data.room];
             if (!sala) return;
             if (!sala.ingame) return; // Si no ta en juego, no tiro el dado (Por seguridad).
+
+            // Si el nombre del jugador que emite el evento no es el mismo que el jugador del turno actual, ignorar la solicitud.
+            if (sala.currentTurnPlayerName !== socket.data.nombre) {
+                console.log(`${socket.data.nombre} intentó tirar el dado fuera de su turno.`);
+                return;
+            }
+
             // Buscá el usuario que tiró el dado
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!user) return;
-
-            // Si no tiene posición, inicializala en 1
-            if (typeof user.pos !== 'number') user.pos = 1;
 
             const viejaPos = user.pos;
             const resultado = Math.ceil(Math.random() * 6);
@@ -115,16 +124,43 @@ export default function socketHandler(io) {
 
             user.pos = nuevaPos;
 
+            //Lógica para determinar el siguiente turno
+            let nextPlayerName = null;
+            if (sala.users.length === 2) { 
+                // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
+                if (sala.users[0].nombre === socket.data.nombre) {
+                    nextPlayerName = sala.users[1].nombre;
+                }
+                // Si el jugador actual es el segundo en la lista (índice 1), el siguiente es el primero (índice 0)
+                else {
+                    nextPlayerName = sala.users[0].nombre;
+                }
+            }
+            sala.currentTurnPlayerName = nextPlayerName; // Actualiza el nombre del jugador en turno
+
             io.to(socket.data.room).emit('dado-tirado', {
                 jugador: user.nombre,
                 color: user.color,
                 viejaPos,
                 nuevaPos,
-                res: resultado
+                res: resultado,
+                turnoActual: sala.turnoActual // Envía el nombre del siguiente jugador en turno
             });
         });
 
-
+        socket.on('respuesta-pregunta', (data) => {
+            const sala = rooms[socket.data.room];
+            if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
+            data = JSON.parse(data); // Parseo el data porque viene como string desde el cliente.
+            const pregunta = preguntasArray.find(p => p.ID === data.ID);
+            //if (!pregunta) return; // Si la pregunta no existe, retorno.
+            if (data.opcion == pregunta.respuestaCorrecta) {
+                socket.emit('respuesta-correcta', {
+                    mensaje: 'Respuesta correcta',
+                    casillaID: data.casillaID
+                });
+            }
+        });
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
             console.log('Cliente desconectado')
@@ -136,12 +172,6 @@ export default function socketHandler(io) {
             // Si el socket.data.ok es true, significa que se unio a la sala, por lo que lo elimino del vector de usuarios de la sala.
             sala.users = sala.users.filter(user => user.nombre !== socket.data.nombre) // Filtro dejando el usuario que no se desconecto
             sala.players -= 1 // Bajo el contador de usuarios
-
-            // Si no quedan usuarios en la sala, la elimino
-            if (sala.players === 0) {
-                delete rooms[socket.data.room]
-                return
-            }
 
             // Avisa en la sala que se desconecto un jugador.
             io.to(socket.data.room).emit('user-left', {
