@@ -144,9 +144,6 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('dado-tirado', (data) => {
         const casilla = document.getElementById('casilla-' + data.nuevaPos);
         mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
-        // acá puedo actualizar el tablero y demas actualizaciones pertinentes
-
-        moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
 
         // Actualiza el mensaje del turno
         if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
