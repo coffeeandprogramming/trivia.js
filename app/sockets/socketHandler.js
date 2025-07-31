@@ -78,7 +78,7 @@ export default function socketHandler(io) {
             }
         })
         function asignarPreguntas() {
-            for (let i = 1; i <= 20; i++) {
+            for (let i = 2; i <= 22; i++) {
                 const sala = rooms[socket.data.room];
                 if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
                 const randomIndex = Math.floor(Math.random() * sala.preguntasDisponibles.length);
