@@ -152,11 +152,12 @@ export default function socketHandler(io) {
         socket.on('respuesta-pregunta', (data) => {
             const sala = rooms[socket.data.room];
             if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
-            data = JSON.parse(data); // Parseo el data porque viene como string desde el cliente.
-            const pregunta = preguntasArray.find(p => p.ID === data.ID);
+            console.log('Respuesta recibida:', data.ID, data.opcion);
+            const pregunta = preguntasArray.find(p => p.ID == data.ID);
+            console.log('Pregunta recibida:', pregunta);
             //if (!pregunta) return; // Si la pregunta no existe, retorno.
             if (data.opcion == pregunta.respuestaCorrecta) {
-                socket.emit('respuesta-comprobacion', {
+                socket.emit('respuesta-comprobacion', { // esto deberia ser a la sala?
                     mensaje: 'Respuesta correcta',
                     correcta: true,
                     casillaID: data.casillaID

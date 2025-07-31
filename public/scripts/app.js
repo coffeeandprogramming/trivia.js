@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
         botonesRespuesta.forEach((boton, index) => {
             boton.textContent = opciones[index]; // Asigna las opciones a los botones
             boton.onclick = () => {
-                socket.emit('respuesta-pregunta', JSON.stringify({ ID: casilla.dataset.idPregunta, opcion: opciones[index] }));
+                socket.emit('respuesta-pregunta', ({ ID: casilla.dataset.idPregunta, opcion: opciones[index] }));
                 areaPregunta.style.display = 'none'; // Oculta el área de preguntas después de responder
             };
         });
