@@ -52,7 +52,8 @@ export default function socketHandler(io) {
             const userNuevo = {
                 nombre: data.nombre,
                 color: data.color,
-                pos: 1
+                pos: 1,
+                posPendiente: 1 // Posicion pendiente de asignar
             }
 
             rooms[data.room].users.push(userNuevo) // agrega al user al vector de usuarios de la sala
@@ -123,7 +124,7 @@ export default function socketHandler(io) {
             let nuevaPos = viejaPos + resultado;
             if (nuevaPos > 22) nuevaPos = 22;
 
-            user.pos = nuevaPos;
+            user.posPendiente = nuevaPos;
 
             //Lógica para determinar el siguiente turno
             let jugadorProximo = null;
@@ -151,20 +152,26 @@ export default function socketHandler(io) {
 
         socket.on('respuesta-pregunta', (data) => {
             const sala = rooms[socket.data.room];
+            const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
             console.log('Respuesta recibida:', data.ID, data.opcion);
             const pregunta = preguntasArray.find(p => p.ID == data.ID);
             console.log('Pregunta recibida:', pregunta);
             //if (!pregunta) return; // Si la pregunta no existe, retorno.
             if (data.opcion == pregunta.respuestaCorrecta) {
-                socket.emit('respuesta-comprobacion', { // esto deberia ser a la sala?
+                io.to(socket.data.room).emit('respuesta-comprobacion', { // esto deberia ser a la sala?
                     mensaje: 'Respuesta correcta',
                     correcta: true,
-                    casillaID: data.casillaID
+                    casillaID: data.casillaID,
+                    jugador: user.nombre,
+                    color: user.color,
+                    viejaPos: user.pos, // envia las posiciones vieja y nueva
+                    nuevaPos: user.posPendiente
                 });
+                user.pos = user.posPendiente; // Actualiza la posición del jugador
             }
             else {
-                socket.emit('respuesta-comprobacion', {
+                io.to(socket.data.room).emit('respuesta-comprobacion', {
                     mensaje: 'Respuesta incorrecta',
                     correcta: false,
                     casillaID: data.casillaID
