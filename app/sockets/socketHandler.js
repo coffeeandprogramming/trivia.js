@@ -126,20 +126,6 @@ export default function socketHandler(io) {
 
             user.posPendiente = nuevaPos;
 
-            //Lógica para determinar el siguiente turno
-            let jugadorProximo = null;
-            if (sala.users.length === 2) {
-                // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
-                if (sala.users[0].nombre === socket.data.nombre) {
-                    jugadorProximo = sala.users[1].nombre;
-                }
-                // Si el jugador actual es el segundo en la lista (índice 1), el siguiente es el primero (índice 0)
-                else {
-                    jugadorProximo = sala.users[0].nombre;
-                }
-            }
-            sala.turnoActual = jugadorProximo; // Actualiza el nombre del jugador en turno
-
             io.to(socket.data.room).emit('dado-tirado', {
                 jugador: user.nombre,
                 color: user.color,
@@ -154,13 +140,14 @@ export default function socketHandler(io) {
             const sala = rooms[socket.data.room];
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
+            if (sala.turnoActual !== socket.data.nombre) return; // Si no es el turno del jugador, retorno.
             console.log('Respuesta recibida:', data.ID, data.opcion);
             const pregunta = preguntasArray.find(p => p.ID == data.ID);
             console.log('Pregunta recibida:', pregunta);
             //if (!pregunta) return; // Si la pregunta no existe, retorno.
             if (data.opcion == pregunta.respuestaCorrecta) {
                 io.to(socket.data.room).emit('respuesta-comprobacion', { // esto deberia ser a la sala?
-                    mensaje: 'Respuesta correcta',
+                    mensaje: '¡Respuesta correcta!',
                     correcta: true,
                     casillaID: data.casillaID,
                     jugador: user.nombre,
@@ -172,12 +159,33 @@ export default function socketHandler(io) {
             }
             else {
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
-                    mensaje: 'Respuesta incorrecta',
+                    mensaje: 'Respuesta incorrecta.',
                     correcta: false,
-                    casillaID: data.casillaID
+                    casillaID: data.casillaID,
+                    color: user.color,
+                    nuevaPos: user.posPendiente,
                 });
+                user.posPendiente = user.pos; // Resetea la posicion pendiente si la respuesta es incorrecta
             }
+
+            //Lógica para determinar el siguiente turno
+            let jugadorProximo = null;
+            if (sala.users.length === 2) {
+                // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
+                if (sala.users[0].nombre === socket.data.nombre) {
+                    jugadorProximo = sala.users[1].nombre;
+                }
+                // Si el jugador actual es el segundo en la lista (índice 1), el siguiente es el primero (índice 0)
+                else {
+                    jugadorProximo = sala.users[0].nombre;
+                }
+            }
+            sala.turnoActual = jugadorProximo; // Actualiza el nombre del jugador en turno
+
+            // Notifica a todos los jugadores que el turno ha cambiado
+            io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
         });
+
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
             console.log('Cliente desconectado')

@@ -128,16 +128,6 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('dado-tirado', (data) => {
         const casilla = document.getElementById('casilla-' + data.nuevaPos);
         mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
-
-        // Actualiza el mensaje del turno
-        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
-            mensajeJuego.textContent += ' ¡Es tu turno! Tira el dado.';
-            botonDado.disabled = true; // Habilita el botón si es tu turno
-        } else {
-            mensajeJuego.textContent += ` Es el turno de ${data.turnoActual}.`; // Modificado
-            botonDado.disabled = true; // Deshabilita el botón si no es tu turno
-        }
-
         marcarCasilla(data.color, data.nuevaPos, true); // Marca la casilla con el color del jugador
         mostrarPregunta(casilla.dataset.pregunta, JSON.parse(casilla.dataset.opciones), casilla); // Muestra la pregunta y las opciones
     });
@@ -193,10 +183,21 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    socket.on('turno-cambiado', (data) => {
+        if (data.turnoActual === nombre) {
+            mensajeJuego.textContent = '¡Es tu turno! Tira el dado.';
+            botonDado.disabled = false;
+        } else {
+            mensajeJuego.textContent += ` Es el turno de ${data.turnoActual}.`;
+            botonDado.disabled = true;
+        }
+    });
+
     socket.on('respuesta-comprobacion', (data) => {
+        if (areaPregunta.style.display === 'block') areaPregunta.style.display = 'none';
+        marcarCasilla(data.color, data.nuevaPos, false); // Marca la nueva casilla con el color del jugador
         if (data.correcta) {
             mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta correcta
-            marcarCasilla(data.color, data.nuevaPos, false); // Marca la nueva casilla con el color del jugador
             // Mueve la ficha del jugador si la respuesta es correcta
             moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
         } else {
