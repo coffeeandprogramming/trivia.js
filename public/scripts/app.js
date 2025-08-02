@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const nombreJugador2 = document.getElementById('nombre-jugador2');
     const colorJugador2 = document.getElementById('color-jugador2');
 
+    // Objeto para almacenar las referencias a las fichas (clave: nombre del jugador, valor: elemento DOM de la ficha)
+    const fichasEnJuego = {}; 
 
     // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
     socket.emit('join-room', { nombre, color, room }, (response) => {
@@ -63,25 +65,27 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     socket.on('start-game', (data) => {
-        console.log('data recibida en start-game:', data);
         mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
         // Mostramos el tablero y el botón de tirar dado
         tablero.style.display = 'block';
-
+        
         // Habilitar/deshabilitar el botón del dado según el turno inicial
-        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
+        if (data.turnoActual === nombre) { 
             botonDado.disabled = false;
             mensajeJuego.textContent = '¡Es tu turno! Tira el dado.';
         } else {
             botonDado.disabled = true;
-            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`; // Modificado
+            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`; 
         }
-        botonDado.hidden = false;// sea una u otra, el boton de dado se muestra siempre que se inicie el juego.
-
-        // Crear las fichas en la posición inicial
+        botonDado.hidden = false;
+        
+        // Crear las fichas y colocarlas en la posición inicial
         if (data.jugadores) {
             data.jugadores.forEach(jugador => {
-                moverFicha(jugador.nombre, jugador.color, 1, 1);
+                // Primero creamos la ficha (solo una vez por jugador al inicio del juego)
+                crearFicha(jugador.nombre, jugador.color); 
+                // Luego la movemos a la posición inicial (casilla 1)
+                moverFicha(jugador.nombre, 1); 
             });
         }
     });
@@ -115,10 +119,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // Escucha el evento de pregunta asignada y actualiza la casilla correspondiente
     socket.on('pregunta-asignada', (data) => {
         const casilla = document.getElementById('casilla-' + data.casillaID);
-        if (!casilla) return; // Si la casilla no existe, no hago nada. No deberia no existir pero por si acaso lo agrego.
+        if (!casilla) return; 
         casilla.dataset.idPregunta = data.ID; // Asigna el ID de la pregunta a la casilla
         casilla.dataset.pregunta = data.pregunta; // Asigna la pregunta a la casilla
-        casilla.dataset.opciones = JSON.stringify(data.opciones); // Asigna las opciones a la casilla, lo parsea a json string porque no se puede asignar un array directamente a un atributo de un elemento HTML.
+        casilla.dataset.opciones = JSON.stringify(data.opciones); // Asigna las opciones a la casilla
     });
 
 
@@ -140,87 +144,95 @@ document.addEventListener('DOMContentLoaded', function () {
         mensajeJuego.textContent = 'Tirando dado...';
     });
 
+    //agrego listener a los botones de respuesta
+    botonesRespuesta.forEach(boton => {
+        boton.addEventListener('click', () => {
+            const respuestaSeleccionada = boton.textContent; // Obtiene el texto del botón presionado
+            const casillaActual = document.querySelector('.casilla[data-id-pregunta]');
+            if (!casillaActual) return; // Si no hay casilla actual, no hago nada
+            const idPregunta = casillaActual.dataset.idPregunta; // Obtiene el ID de la pregunta de la casilla actual
+            const pregunta = casillaActual.dataset.pregunta; // Obtiene la pregunta de la casilla actual
+            const opciones = JSON.parse(casillaActual.dataset.opciones); // Obtiene las opciones de la casilla actual
+            // Envía la respuesta al servidor
+            socket.emit('respuesta-pregunta', {
+                respuesta: respuestaSeleccionada,
+                idPregunta: idPregunta,
+                pregunta: pregunta,
+                opciones: opciones,
+                jugador: nombre // Envía el nombre del jugador que respondió
+            });
+            // Limpia el área de preguntas
+            areaPregunta.style.display = 'none';
+        })
+    });
     // Escucha el evento de tirar el dado y actualiza el mensaje del juego
     socket.on('dado-tirado', (data) => {
-        const casilla = document.getElementById('casilla-' + data.nuevaPos);
         mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
+        
+        // Llama a moverFicha con la nueva posición
+        moverFicha(data.jugador, data.nuevaPos);
 
         // Actualiza el mensaje del turno
-        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
+        if (data.turnoActual === nombre) { 
             mensajeJuego.textContent += ' ¡Es tu turno! Tira el dado.';
             botonDado.disabled = false; // Habilita el botón si es tu turno
         } else {
-            mensajeJuego.textContent += ` Es el turno de ${data.turnoActual}.`; // Modificado
+            mensajeJuego.textContent += ` Es el turno de ${data.turnoActual}.`; 
             botonDado.disabled = true; // Deshabilita el botón si no es tu turno
         }
-        botonDado.disabled = false;
-
-        marcarCasilla(data.color, data.nuevaPos, true); // Marca la casilla con el color del jugador
-        mostrarPregunta(casilla.dataset.pregunta, JSON.parse(casilla.dataset.opciones), casilla); // Muestra la pregunta y las opciones
-        // si la respuesta es correcta, mover la ficha
-        //moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
-        marcarCasilla(data.color, data.viejaPos, false); // Limpia la casilla anterior
     });
 
-    function moverFicha(jugador, color, viejaPos, nuevaPos) {
-        // Quitar la ficha de la casilla anterior
-        const casillaVieja = document.getElementById('casilla-' + viejaPos);
-        if (casillaVieja) {
-            // Elimina solo la ficha del jugador (si hay varias)
-            const fichas = casillaVieja.querySelectorAll('.ficha-jugador');
-            fichas.forEach(ficha => {
-                if (ficha.dataset.jugador === jugador) ficha.remove();
-            });
-        }
-
-        // Agregar la ficha en la nueva casilla
-        const casillaNueva = document.getElementById('casilla-' + nuevaPos);
-        if (casillaNueva) {
-            const ficha = document.createElement('span');
-            ficha.className = 'ficha-jugador';
-            ficha.style.backgroundColor = color;
-            ficha.dataset.jugador = jugador; // Para identificar la ficha
-            if (jugador === nombreJugador1.textContent) {
-                ficha.classList.add('jugador1');
-                posicionTextoJugador1.innerText = nuevaPos;
-            } else if (jugador === nombreJugador2.textContent) {
-                ficha.classList.add('jugador2');
-                posicionTextoJugador2.innerText = nuevaPos;
-            }
-            casillaNueva.appendChild(ficha);
-        }
-    }
-
-    function marcarCasilla(color, nuevaPos, marcar) {
-        const casilla = document.getElementById('casilla-' + nuevaPos);
-        if (marcar) {
-            casilla.style.backgroundColor = color; // Marca la casilla con el color del jugador
+    socket.on('respuesta-pregunta', (data) => {
+        // Limpia el área de preguntas
+        areaPregunta.style.display = 'none';
+        // si la respuesta es correcta, muevo la ficha del jugador
+        if (data.mensaje=== 'Respuesta correcta') {
+            mensajeJuego.textContent = `${data.jugador} respondió correctamente. ¡Sigue avanzando!`;
+            moverFicha(data.jugador, data.nuevaPos);
         }
         else {
-            casilla.style.backgroundColor = ''; // Limpia el color de la casilla
-        }
-    }
-
-    function mostrarPregunta(pregunta, opciones, casilla) {
-        textoPregunta.textContent = pregunta; // Muestra la pregunta en el área de preguntas
-        areaPregunta.style.display = 'block'; // Muestra el área de preguntas
-        botonesRespuesta.forEach((boton, index) => {
-            boton.textContent = opciones[index]; // Asigna las opciones a los botones
-            boton.onclick = () => {
-                socket.emit('respuesta-pregunta', ({ ID: casilla.dataset.idPregunta, opcion: opciones[index] }));
-                areaPregunta.style.display = 'none'; // Oculta el área de preguntas después de responder
-            };
-        });
-    }
-
-    socket.on('respuesta-comprobacion', (data) => {
-        if (data.correcta) {
-            mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta correcta
-            // Mueve la ficha del jugador si la respuesta es correcta
-            moverFicha(data.jugador, data.color, data.viejaPos, data.nuevaPos);
-        } else {
-            mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta incorrecta
+            mensajeJuego.textContent = `${data.jugador} respondió incorrectamente. ¡Se queda en su lugar!`;
         }
     });
 
+    // FUNCIÓN: Para crear la ficha por primera vez
+    function crearFicha(jugadorNombre, colorFicha) {
+        const ficha = document.createElement('span');
+        ficha.className = 'ficha-jugador';
+        ficha.style.backgroundColor = colorFicha;
+        ficha.dataset.jugador = jugadorNombre; // Para identificar la ficha
+
+        // Asigna las clases de jugador para el estilo
+        if (jugadorNombre === nombreJugador1.textContent) {
+            ficha.classList.add('jugador1');
+        } else if (jugadorNombre === nombreJugador2.textContent) {
+            ficha.classList.add('jugador2');
+        }
+        
+        // Guarda la referencia a la ficha para poder moverla en el futuro
+        fichasEnJuego[jugadorNombre] = ficha;
+    }
+
+    // FUNCIÓN: Se encarga únicamente de mover una ficha existente
+    function moverFicha(jugadorNombre, nuevaPos) {
+        const ficha = fichasEnJuego[jugadorNombre]; // Obtenemos la ficha del jugador desde nuestro almacén
+        if (!ficha) {
+            console.error(`Error: No se encontró la ficha para el jugador ${jugadorNombre}. Asegúrate de que se haya creado primero.`);
+            return; 
+        }
+
+        // Obtiene la casilla de destino
+        const casillaNueva = document.getElementById('casilla-' + nuevaPos);
+        if (casillaNueva) {
+            // appendChild automáticamente mueve el elemento si ya está en otro padre
+            casillaNueva.appendChild(ficha);
+
+            // Actualiza la posición de texto en las tarjetas de jugadores
+            if (jugadorNombre === nombreJugador1.textContent) {
+                posicionTextoJugador1.innerText = nuevaPos;
+            } else if (jugadorNombre === nombreJugador2.textContent) {
+                posicionTextoJugador2.innerText = nuevaPos;
+            }
+        }
+    }   
 })// llave del DOMContentLoaded
