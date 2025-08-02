@@ -188,6 +188,11 @@ export default function socketHandler(io) {
                 nombre: socket.data.nombre,
                 color: socket.data.color
             })
+            // Si la sala queda sin jugadores, la elimino.
+            if (sala.players === 0) {
+                delete rooms[socket.data.room];
+                console.log(`Sala ${socket.data.room} eliminada por falta de jugadores.`);
+            }
         })
 
     })
