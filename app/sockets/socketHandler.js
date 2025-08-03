@@ -139,53 +139,89 @@ export default function socketHandler(io) {
         socket.on('respuesta-pregunta', (data) => {
             const sala = rooms[socket.data.room];
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
-            if (!sala || !sala.ingame) return; // Si la sala no existe o no ta en juego, retorno.
-            if (sala.turnoActual !== socket.data.nombre) return; // Si no es el turno del jugador, retorno.
+
+            // Validaciones iniciales
+            if (!sala || !sala.ingame) return; // Si la sala no existe o no está en juego, o ya terminó, retorno.
+            if (sala.turnoActual !== socket.data.nombre) return; // Si no es el turno del jugador que respondió, retorno.
+
             console.log('Respuesta recibida:', data.ID, data.opcion);
             const pregunta = preguntasArray.find(p => p.ID == data.ID);
             console.log('Pregunta recibida:', pregunta);
-            //if (!pregunta) return; // Si la pregunta no existe, retorno.
+
+            
+            if (!pregunta) {
+                console.error('Error: Pregunta no encontrada con ID:', data.ID);
+                return;
+            }
+
             if (data.opcion == pregunta.respuestaCorrecta) {
-                io.to(socket.data.room).emit('respuesta-comprobacion', { // esto deberia ser a la sala?
-                    mensaje: '¡Respuesta correcta!',
+                //  El jugador respondió correctamente 
+
+                // guardo la posición actual antes de mover (para el cliente)
+                const viejaPos = user.pos;
+
+                // Mover la ficha del jugador a la posición pendiente (actualizar su posición REAL)
+                user.pos = user.posPendiente;
+
+                // Limpiar la posición pendiente, ya que el movimiento se ha finalizado
+                delete user.posPendiente;
+
+                // 4. Comprobar si el jugador ha ganado
+                if (user.pos === 22) { 
+                    io.to(socket.data.room).emit('juego-terminado', {
+                        mensaje: `¡${user.nombre} ha ganado el juego!`,
+                        ganador: user.nombre,
+                        color: user.color
+                    });
+                    sala.ingame = false; 
+                    return; // detenemos la ejecución
+                }
+
+                //Si el juego no terminó, notificar a los clientes sobre la respuesta y el movimiento
+                io.to(socket.data.room).emit('respuesta-comprobacion', {
+                    mensaje: '¡Respuesta correcta! Avanzas.',
                     correcta: true,
-                    casillaID: data.casillaID,
                     jugador: user.nombre,
                     color: user.color,
-                    viejaPos: user.pos, // envia las posiciones vieja y nueva
-                    nuevaPos: user.posPendiente
+                    viejaPos: viejaPos, 
+                    nuevaPos: user.pos 
                 });
-                user.pos = user.posPendiente; // Actualiza la posición del jugador
-            }
-            else {
+
+                // Pasar el turno al siguiente jugador 
+                let jugadorProximo = null;
+                const indiceActual = sala.users.findIndex(u => u.nombre === socket.data.nombre);
+                if (indiceActual !== -1) {
+                    jugadorProximo = sala.users[(indiceActual + 1) % sala.users.length].nombre;
+                }
+                sala.turnoActual = jugadorProximo;
+                io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
+
+            } else {
+                // El jugador respondió incorrectamente 
+
+                // La ficha no se mueve, pero limpiamos posPendiente
+                delete user.posPendiente;
+
+                // Notificar a los clientes que la respuesta fue incorrecta
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
-                    mensaje: 'Respuesta incorrecta.',
+                    mensaje: 'Respuesta incorrecta. Pierdes el turno.',
                     correcta: false,
-                    casillaID: data.casillaID,
+                    jugador: user.nombre,
                     color: user.color,
-                    nuevaPos: user.posPendiente,
+                    viejaPos: user.pos, // La ficha permanece en su posición actual
+                    nuevaPos: user.pos // La ficha permanece en su posición actual
                 });
-                user.posPendiente = user.pos; // Resetea la posicion pendiente si la respuesta es incorrecta
-            }
 
-            //Lógica para determinar el siguiente turno
-            let jugadorProximo = null;
-            if (sala.users.length === 2) {
-                // Si el jugador actual es el primero en la lista (índice 0), el siguiente es el segundo (índice 1)
-                if (sala.users[0].nombre === socket.data.nombre) {
-                    jugadorProximo = sala.users[1].nombre;
+                // Pasar el turno al siguiente jugador
+                let jugadorProximo = null;
+                const indiceActual = sala.users.findIndex(u => u.nombre === socket.data.nombre);
+                if (indiceActual !== -1) {
+                    jugadorProximo = sala.users[(indiceActual + 1) % sala.users.length].nombre;
                 }
-                // Si el jugador actual es el segundo en la lista (índice 1), el siguiente es el primero (índice 0)
-                else {
-                    jugadorProximo = sala.users[0].nombre;
-                }
+                sala.turnoActual = jugadorProximo;
+                io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
             }
-            sala.turnoActual = jugadorProximo; // Actualiza el nombre del jugador en turno
-
-            // Notifica a todos los jugadores que el turno ha cambiado
-            io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
         });
-
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
             console.log('Cliente desconectado')
