@@ -28,6 +28,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const nombreJugador2 = document.getElementById('nombre-jugador2');
     const colorJugador2 = document.getElementById('color-jugador2');
 
+    const modalJuegoTerminado = document.getElementById('modal-juego-terminado');
+    const tituloGanador = document.getElementById('titulo-ganador');
+    const mensajeFinal = document.getElementById('mensaje-final');
+    const botonVolverLobby = document.getElementById('boton-volver-lobby');
+
 
     // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
     socket.emit('join-room', { nombre, color, room }, (response) => {
@@ -204,5 +209,34 @@ document.addEventListener('DOMContentLoaded', function () {
             mensajeJuego.textContent = data.mensaje; // Muestra el mensaje de respuesta incorrecta
         }
     });
+
+     socket.on('juego-terminado', (data) => {
+        botonDado.disabled = true;
+        if (areaPregunta.style.display === 'block') {
+            areaPregunta.style.display = 'none';
+        }
+        // Rellenar con la información del ganador
+        tituloGanador.textContent = `¡${data.ganador} ha ganado!`; // 'ganador' viene del servidor
+        // Puedes usar el mensaje del servidor o construir uno aquí
+        mensajeFinal.textContent = data.mensaje || `¡Felicitaciones a ${data.ganador} por llegar a la meta!`; 
+
+        // Opcional: Si quieres cambiar el color del título del ganador para que coincida con su ficha
+        tituloGanador.style.color = data.color; 
+
+        // Mostrar la modal (cambiando su estilo de display a 'flex' para que se centre)
+        modalJuegoTerminado.style.display = 'flex';
+
+        // Lógica para el botón "Volver al Lobby"
+        // Primero, quita cualquier listener anterior para evitar duplicados si el evento se dispara varias veces
+        botonVolverLobby.removeEventListener('click', volverAlLobby);
+        // Añade el listener para volver al lobby
+        botonVolverLobby.addEventListener('click', volverAlLobby);
+    });
+
+    // Función auxiliar para el botón "Volver al Lobby"
+    function volverAlLobby() {
+        sessionStorage.clear(); // Limpiar la sesión para una nueva partida limpia
+        window.location.href = "lobby.html"; // Redirigir al lobby
+    }
 
 })// llave del DOMContentLoaded
