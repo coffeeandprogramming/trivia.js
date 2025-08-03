@@ -93,8 +93,8 @@
         "ID": 10,
         "pregunta": "¿Qué método se usa para convertir un objeto a una cadena JSON?",
         "opciones": [
-            "JSON.stringify()",
             "JSON.parse()",
+            "JSON.stringify()",
             "JSON.convert()"
         ],
         "respuestaCorrecta": "JSON.stringify()"
@@ -113,9 +113,9 @@
         "ID": 12,
         "pregunta": "¿Cómo se define una función en JavaScript?",
         "opciones": [
-            "function nombre() {}",
             "def nombre() {}",
-            "func nombre() {}"
+            "func nombre() {}",
+            "function nombre() {}"
         ],
         "respuestaCorrecta": "function nombre() {}"
     },
@@ -133,8 +133,8 @@
         "ID": 14,
         "pregunta": "¿Qué es una promesa en JavaScript?",
         "opciones": [
-            "Un objeto que representa un valor que puede estar disponible ahora, o en el futuro, o nunca",
             "Una función que se ejecuta inmediatamente",
+            "Un objeto que representa un valor que puede estar disponible ahora, o en el futuro, o nunca",
             "Un tipo de dato primitivo"
         ],
         "respuestaCorrecta": "Un objeto que representa un valor que puede estar disponible ahora, o en el futuro, o nunca"
@@ -143,9 +143,9 @@
         "ID": 15,
         "pregunta": "¿Cómo se accede a un elemento HTML por su clase en JavaScript?",
         "opciones": [
-            "document.getElementsByClassName()",
             "document.querySelectorAll()",
-            "document.getElementByClass()"
+            "document.getElementByClass()",
+            "document.getElementsByClassName()"
         ],
         "respuestaCorrecta": "document.getElementsByClassName()"
     },
@@ -153,9 +153,9 @@
         "ID": 16,
         "pregunta": "¿Qué es un bucle for en JavaScript?",
         "opciones": [
-            "Una estructura de control que repite un bloque de código un número específico de veces",
             "Una función que se ejecuta una vez",
-            "Un tipo de dato primitivo"
+            "Un tipo de dato primitivo",
+            "Una estructura de control que repite un bloque de código un número específico de veces"
         ],
         "respuestaCorrecta": "Una estructura de control que repite un bloque de código un número específico de veces"
     },
@@ -183,8 +183,8 @@
         "ID": 19,
         "pregunta": "¿Qué es un módulo en JavaScript?",
         "opciones": [
-            "Un archivo que contiene código JavaScript reutilizable",
             "Un tipo de dato primitivo",
+            "Un archivo que contiene código JavaScript reutilizable",
             "Una función especial"
         ],
         "respuestaCorrecta": "Un archivo que contiene código JavaScript reutilizable"
