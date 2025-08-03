@@ -233,7 +233,16 @@ export default function socketHandler(io) {
             // Si el socket.data.ok es true, significa que se unio a la sala, por lo que lo elimino del vector de usuarios de la sala.
             sala.users = sala.users.filter(user => user.nombre !== socket.data.nombre) // Filtro dejando el usuario que no se desconecto
             sala.players -= 1 // Bajo el contador de usuarios
-
+            
+            if (sala.users.length === 1){
+                // Si queda un solo jugador, se le da por ganada la partida.
+                const ganador = sala.users[0];
+                io.to(socket.data.room).emit('juego-terminado', {
+                    mensaje: `¡${ganador.nombre} ha ganado el juego por abandono!`,
+                    ganador: ganador.nombre,
+                    color: ganador.color
+                });
+            }
             // Avisa en la sala que se desconecto un jugador.
             io.to(socket.data.room).emit('user-left', {
                 nombre: socket.data.nombre,
