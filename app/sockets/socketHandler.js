@@ -121,13 +121,25 @@ export default function socketHandler(io) {
                 return;
             }
 
-            // Buscá el usuario que tiró el dado
+            // Busca el usuario que tiró el dado
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!user) return;
+            
+            // Busca al jugador oponente para validar su posición
+            const oponente = sala.users.find(u => u.nombre !== socket.data.nombre);
+            if (!oponente) return; // Esto no debería pasar en un juego de 2, pero es una buena práctica.
 
             const viejaPos = user.pos;
             const resultado = Math.ceil(Math.random() * 6);
             let nuevaPos = viejaPos + resultado;
+            let mensajeExtra=null;
+
+            // Si la nueva posición es la misma que la del oponente, avanza un casillero más.
+            if (nuevaPos === oponente.pos) {
+                nuevaPos++;
+                mensajeExtra = '¡Casilla ocupada! Avanzas al primer casillero libre.';
+            }
+
             if (nuevaPos > 22) nuevaPos = 22;
 
             user.posPendiente = nuevaPos;
@@ -138,10 +150,10 @@ export default function socketHandler(io) {
                 viejaPos,
                 nuevaPos,
                 res: resultado,
+                mensaje: mensajeExtra, // Mensaje adicional si la casilla estaba ocupada
                 turnoActual: sala.turnoActual // Envía el nombre del siguiente jugador en turno
             });
         });
-
         socket.on('respuesta-pregunta', (data) => {
             const sala = rooms[socket.data.room];
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
