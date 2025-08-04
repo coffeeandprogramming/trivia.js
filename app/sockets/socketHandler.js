@@ -79,7 +79,7 @@ export default function socketHandler(io) {
                 rooms[data.room].ingame = true // Marca la sala como en juego
                 // console.log('Iniciando juego en la sala:', data.room)
 
-                // Asignar el turno al primer jugador que se unió
+                // Asignar el turno al primer jugador que se unio
                 rooms[data.room].turnoActual = rooms[data.room].users[0].nombre; // El primer jugador de la lista inicia el turno
 
                 asignarPreguntas(); // Asigna preguntas a las casillas del tablero

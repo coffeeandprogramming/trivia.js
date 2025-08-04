@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
         else {
             console.error('Error al unirse a la sala:', response.message);
             alert(response.message);
-            window.location.href = "lobby.html"; // Redirige al lobby si hay error
+            window.location.href = "/"; // Redirige al lobby si hay error
         }
     })
 
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-     socket.on('juego-terminado', (data) => {
+    socket.on('juego-terminado', (data) => {
         botonDado.disabled = true;
         if (areaPregunta.style.display === 'block') {
             areaPregunta.style.display = 'none';
@@ -218,10 +218,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // Rellenar con la información del ganador
         tituloGanador.textContent = `¡${data.ganador} ha ganado!`; // 'ganador' viene del servidor
         // Puedes usar el mensaje del servidor o construir uno aquí
-        mensajeFinal.textContent = data.mensaje || `¡Felicitaciones a ${data.ganador} por llegar a la meta!`; 
+        mensajeFinal.textContent = data.mensaje || `¡Felicitaciones a ${data.ganador} por llegar a la meta!`;
 
         // Opcional: Si quieres cambiar el color del título del ganador para que coincida con su ficha
-        tituloGanador.style.color = data.color; 
+        tituloGanador.style.color = data.color;
 
         // Mostrar la modal (cambiando su estilo de display a 'flex' para que se centre)
         modalJuegoTerminado.style.display = 'flex';
