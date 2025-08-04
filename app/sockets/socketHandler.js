@@ -172,18 +172,18 @@ export default function socketHandler(io) {
                 // Limpiar la posición pendiente, ya que el movimiento se ha finalizado
                 delete user.posPendiente;
 
-                // 4. Comprobar si el jugador ha ganado
+                // Comprueba si el jugador gano
                 if (user.pos === 22) {
                     io.to(socket.data.room).emit('juego-terminado', {
                         mensaje: `¡${user.nombre} ha ganado el juego!`,
                         ganador: user.nombre,
                         color: user.color
                     });
-                    sala.ingame = false;
+                    // esto rompe posiblemente sala.ingame = false; 
                     return; // detenemos la ejecución
                 }
 
-                //Si el juego no terminó, notificar a los clientes sobre la respuesta y el movimiento
+                //Si el juego no termino, notificar a los clientes sobre la respuesta y el movimiento
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
                     mensaje: '¡Respuesta correcta! Avanzas.',
                     correcta: true,
