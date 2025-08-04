@@ -132,7 +132,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // Escucha el evento de tirar el dado y actualiza el mensaje del juego
     socket.on('dado-tirado', (data) => {
         const casilla = document.getElementById('casilla-' + data.nuevaPos);
-        mensajeJuego.textContent = `${data.jugador} tiró el dado y sacó ${data.res}`;
+        let mensajeDado = `${data.jugador} ha sacado un ${data.res}.`;
+        
+        // Si hay un mensaje adicional del servidor (casilla ocupada), lo agrega.
+        if (data.mensaje) {
+            mensajeDado += ` ${data.mensaje}`;
+        }
+
+        mensajeJuego.textContent = mensajeDado; // Actualiza el mensaje del juego
         marcarCasilla(data.color, data.nuevaPos, true); // Marca la casilla con el color del jugador
         mostrarPregunta(casilla.dataset.pregunta, JSON.parse(casilla.dataset.opciones), casilla); // Muestra la pregunta y las opciones
     });
