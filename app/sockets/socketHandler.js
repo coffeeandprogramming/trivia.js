@@ -39,7 +39,7 @@ export default function socketHandler(io) {
 
             // Si esta en juego la partida, no se puede unir.
             if (rooms[data.room].ingame) {
-                return callback({ success: false, message: 'Partida en juego' })
+                return callback({ success: false, message: rooms[data.room].ingame})
             }
 
 
@@ -174,12 +174,13 @@ export default function socketHandler(io) {
 
                 // Comprueba si el jugador gano
                 if (user.pos === 22) {
+                    sala.ingame = 'partida finalizada'; // Marca la sala como finalizada
                     io.to(socket.data.room).emit('juego-terminado', {
                         mensaje: `¡${user.nombre} ha ganado el juego!`,
                         ganador: user.nombre,
                         color: user.color
                     });
-                    // esto rompe posiblemente sala.ingame = false; 
+                    
                     return; // detenemos la ejecución
                 }
 
@@ -241,13 +242,17 @@ export default function socketHandler(io) {
             sala.players -= 1 // Bajo el contador de usuarios
 
             if (sala.users.length === 1) {
+                if (sala.ingame !== 'partida finalizada'){ // verifica si la partida estaba en juego y no había terminado
                 // Si queda un solo jugador, se le da por ganada la partida.
-                const ganador = sala.users[0];
-                io.to(socket.data.room).emit('juego-terminado', {
-                    mensaje: `¡${ganador.nombre} ha ganado el juego por abandono!`,
-                    ganador: ganador.nombre,
-                    color: ganador.color
+                    const ganador = sala.users[0];
+                    sala.ingame = 'partida finalizada'; // Marca la sala como finalizada
+                    io.to(socket.data.room).emit('juego-terminado', {
+                         mensaje: `¡${ganador.nombre} ha ganado el juego por abandono!`,
+                         ganador: ganador.nombre,
+                         color: ganador.color
                 });
+                }
+                
             }
             // Avisa en la sala que se desconecto un jugador.
             io.to(socket.data.room).emit('user-left', {
