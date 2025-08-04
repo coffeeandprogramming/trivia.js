@@ -42,6 +42,12 @@ export default function socketHandler(io) {
                 return callback({ success: false, message: 'Partida en juego' })
             }
 
+
+            if (rooms[data.room].users.some(user => user.nombre === data.nombre)) {
+                // Si el nombre del usuario ya existe en la sala, no se puede unir.
+                return callback({ success: false, message: 'Nombre de usuario ocupado' })
+            }
+
             // Si la sala existe, verifico si el color ya esta ocupado
             if ((rooms[data.room].players >= 1) && (rooms[data.room].users.some(user => user.color === data.color))) {
                 return callback({ success: false, message: 'Color ocupado' })
@@ -148,7 +154,7 @@ export default function socketHandler(io) {
             const pregunta = preguntasArray.find(p => p.ID == data.ID);
             console.log('Pregunta recibida:', pregunta);
 
-            
+
             if (!pregunta) {
                 console.error('Error: Pregunta no encontrada con ID:', data.ID);
                 return;
@@ -167,13 +173,13 @@ export default function socketHandler(io) {
                 delete user.posPendiente;
 
                 // 4. Comprobar si el jugador ha ganado
-                if (user.pos === 22) { 
+                if (user.pos === 22) {
                     io.to(socket.data.room).emit('juego-terminado', {
                         mensaje: `¡${user.nombre} ha ganado el juego!`,
                         ganador: user.nombre,
                         color: user.color
                     });
-                    sala.ingame = false; 
+                    sala.ingame = false;
                     return; // detenemos la ejecución
                 }
 
@@ -183,8 +189,8 @@ export default function socketHandler(io) {
                     correcta: true,
                     jugador: user.nombre,
                     color: user.color,
-                    viejaPos: viejaPos, 
-                    nuevaPos: user.pos 
+                    viejaPos: viejaPos,
+                    nuevaPos: user.pos
                 });
 
                 // Pasar el turno al siguiente jugador 
@@ -233,8 +239,8 @@ export default function socketHandler(io) {
             // Si el socket.data.ok es true, significa que se unio a la sala, por lo que lo elimino del vector de usuarios de la sala.
             sala.users = sala.users.filter(user => user.nombre !== socket.data.nombre) // Filtro dejando el usuario que no se desconecto
             sala.players -= 1 // Bajo el contador de usuarios
-            
-            if (sala.users.length === 1){
+
+            if (sala.users.length === 1) {
                 // Si queda un solo jugador, se le da por ganada la partida.
                 const ganador = sala.users[0];
                 io.to(socket.data.room).emit('juego-terminado', {
