@@ -39,7 +39,7 @@ export default function socketHandler(io) {
 
             // Si esta en juego la partida, no se puede unir.
             if (rooms[data.room].ingame) {
-                return callback({ success: false, message: rooms[data.room].ingame})
+                return callback({ success: false, message: rooms[data.room].ingame })
             }
 
 
@@ -124,7 +124,7 @@ export default function socketHandler(io) {
             // Busca el usuario que tiró el dado
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!user) return;
-            
+
             // Busca al jugador oponente para validar su posición
             const oponente = sala.users.find(u => u.nombre !== socket.data.nombre);
             if (!oponente) return; // Esto no debería pasar en un juego de 2, pero es una buena práctica.
@@ -132,7 +132,7 @@ export default function socketHandler(io) {
             const viejaPos = user.pos;
             const resultado = Math.ceil(Math.random() * 6);
             let nuevaPos = viejaPos + resultado;
-            let mensajeExtra=null;
+            let mensajeExtra = null;
 
             // Si la nueva posición es la misma que la del oponente, avanza un casillero más.
             if (nuevaPos === oponente.pos) {
@@ -192,7 +192,7 @@ export default function socketHandler(io) {
                         ganador: user.nombre,
                         color: user.color
                     });
-                    
+
                     return; // detenemos la ejecución
                 }
 
@@ -218,8 +218,7 @@ export default function socketHandler(io) {
             } else {
                 // El jugador respondió incorrectamente 
 
-                // La ficha no se mueve, pero limpiamos posPendiente
-                delete user.posPendiente;
+
 
                 // Notificar a los clientes que la respuesta fue incorrecta
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
@@ -228,8 +227,11 @@ export default function socketHandler(io) {
                     jugador: user.nombre,
                     color: user.color,
                     viejaPos: user.pos, // La ficha permanece en su posición actual
-                    nuevaPos: user.pos // La ficha permanece en su posición actual
+                    nuevaPos: user.posPendiente // La ficha no se mueve, pero se mantiene la posición pendiente para quitar el marcado.
                 });
+
+                // La ficha no se mueve, pero limpiamos posPendiente
+                delete user.posPendiente;
 
                 // Pasar el turno al siguiente jugador
                 let jugadorProximo = null;
@@ -254,17 +256,17 @@ export default function socketHandler(io) {
             sala.players -= 1 // Bajo el contador de usuarios
 
             if (sala.users.length === 1) {
-                if (sala.ingame !== 'partida finalizada'){ // verifica si la partida estaba en juego y no había terminado
-                // Si queda un solo jugador, se le da por ganada la partida.
+                if (sala.ingame !== 'partida finalizada') { // verifica si la partida estaba en juego y no había terminado
+                    // Si queda un solo jugador, se le da por ganada la partida.
                     const ganador = sala.users[0];
                     sala.ingame = 'partida finalizada'; // Marca la sala como finalizada
                     io.to(socket.data.room).emit('juego-terminado', {
-                         mensaje: `¡${ganador.nombre} ha ganado el juego por abandono!`,
-                         ganador: ganador.nombre,
-                         color: ganador.color
-                });
+                        mensaje: `¡${ganador.nombre} ha ganado el juego por abandono!`,
+                        ganador: ganador.nombre,
+                        color: ganador.color
+                    });
                 }
-                
+
             }
             // Avisa en la sala que se desconecto un jugador.
             io.to(socket.data.room).emit('user-left', {
