@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Guardar datos en sessionStorage y redirigir
         sessionStorage.setItem('nombre', nombre);
         sessionStorage.setItem('color', color);
-        sessionStorage.setItem('room', codigoSala); 
-        window.location.href = 'board.html';
+        sessionStorage.setItem('room', codigoSala);
+        window.location.href = 'board';
     });
 });
