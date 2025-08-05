@@ -35,7 +35,7 @@ export function handleTirarDado(io, socket) {
     // Si la nueva posición es la misma que la del oponente, avanza un casillero más.
     if (user.posPendiente === oponente.pos) {
         user.posPendiente++;
-        mensajeExtra = '¡Casilla ocupada! Avanzas al primer casillero libre.';
+        mensajeExtra = '¡Casilla ocupada! Avanzas al primer casillero libre si respondes correctamente.';
     }
 
     if (user.posPendiente > 22) user.posPendiente = 22;

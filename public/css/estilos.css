@@ -1,329 +1,359 @@
 :root {
-  /* Fondos y superficies */
-  --fondo-principal:       #2c3e50;
-  --fondo-panel:           #34495e;
-  --fondo-entrada:         #496179;
-  --fondo-entrada-focus:   #5b7994;
-  --fondo-tablero:         #5a7287;
-  --fondo-casilla:         #425d7d;
+    /* Fondos y superficies */
+    --fondo-principal: #2c3e50;
+    --fondo-panel: #34495e;
+    --fondo-entrada: #496179;
+    --fondo-entrada-focus: #5b7994;
+    --fondo-tablero: #5a7287;
+    --fondo-casilla: #425d7d;
 
-  /* Texto */
-  --texto-principal:       #ecf0f1;
-  --texto-secundario:      #bdc3c7;
+    /* Texto */
+    --texto-principal: #ecf0f1;
+    --texto-secundario: #bdc3c7;
 
-  /* Acciones y acentos */
-  --accento:               #3498db;
-  --accento-hover:         #2980b9;
-  --error:                 #e74c3c;
-  --deshabilitado:         #7f8c8d;
+    /* Acciones y acentos */
+    --accento: #3498db;
+    --accento-hover: #2980b9;
+    --error: #e74c3c;
+    --deshabilitado: #7f8c8d;
 }
 
 /* Estilos Globales */
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: var(--fondo-principal);
-  color:            var(--texto-principal);
-  margin: 0;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-  box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--fondo-principal);
+    color: var(--texto-principal);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
 /*Contenedor del Juego y Encabezado */
 #contenedor-juego {
-  background-color: var(--fondo-panel);
-  border-radius: 15px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-  padding: 40px;
-  text-align: center;
-  max-width: 900px;
-  width: 100%;
-  margin-top: 20px;
+    background-color: var(--fondo-panel);
+    border-radius: 15px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    padding: 40px;
+    text-align: center;
+    max-width: 900px;
+    width: 100%;
+    margin-top: 20px;
 }
 
 #contenedor-juego h1 {
-  color: var(--accento);
-  font-size: 2.5em;
-  margin: 0 0 25px;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    color: var(--accento);
+    font-size: 2.5em;
+    margin: 0 0 25px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 /* Sección de Jugadores */
 #info-jugadores {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  margin-bottom: 40px;
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    margin-bottom: 40px;
+    scale: 80%
 }
 
 .tarjeta-jugador {
-  background-color: var(--fondo-entrada);
-  padding: 20px;
-  border-radius: 10px;
-  width: 45%;
-  text-align: left;
-  border: 2px solid var(--accento);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  color: var(--texto-principal);
+    background-color: var(--fondo-entrada);
+    padding: 20px;
+    border-radius: 10px;
+    width: 45%;
+    text-align: left;
+    border: 2px solid var(--accento);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: var(--texto-principal);
 }
 
 .color-ficha {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  vertical-align: middle;
-  margin-left: 5px;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    vertical-align: middle;
+    margin-left: 5px;
 }
 
 #color-jugador1,
 #color-jugador2 {
-  background-color: var(--fondo-panel);
+    background-color: var(--fondo-panel);
 }
 
 /*Tablero y Casillas */
 #tablero {
-  margin: 20px auto;
-  width: 95%;
-  max-width: 500px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: 4px solid var(--accento);
-  background-color: var(--fondo-tablero);
-  padding: 5px;
-  border-radius: 10px;
-  box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+    margin: 20px auto;
+    width: 95%;
+    max-width: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 4px solid var(--accento);
+    background-color: var(--fondo-tablero);
+    padding: 5px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
 }
 
 #lista-tablero {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-gap: 5px;
-  width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-gap: 5px;
+    width: 100%;
 }
 
 .casilla {
-  background-color: var(--fondo-casilla);
-  border: 1px solid var(--texto-secundario);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  font-size: 1.2em;
-  position: relative;
-  box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
-  transition: transform 0.2s, background-color 0.3s, color 0.3s;
-  border-radius: 5px;
-  color: var(--texto-secundario);
-  aspect-ratio: 1 / 1;
+    background-color: var(--fondo-casilla);
+    border: 1px solid var(--texto-secundario);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.2em;
+    position: relative;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, background-color 0.3s, color 0.3s;
+    border-radius: 5px;
+    color: var(--texto-secundario);
+    aspect-ratio: 1 / 1;
 }
 
 .casilla:hover {
-  background-color: var(--texto-secundario);
-  color: var(--fondo-principal); /* Texto oscuro sobre fondo claro */
-  transform: translateY(-2px);
+    background-color: var(--texto-secundario);
+    color: var(--fondo-principal);
+    /* Texto oscuro sobre fondo claro */
+    transform: translateY(-2px);
 }
 
 /* Fichas de Jugador */
 .ficha-jugador {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 1px 1px 3px rgba(0,0,0,0.4);
-  z-index: 2;
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+    z-index: 2;
 }
 
 .ficha-jugador.jugador1 {
-  background-color: var(--accento);
-  left: 5px;
-  bottom: 5px;
+    background-color: var(--accento);
+    left: 5px;
+    bottom: 5px;
 }
 
 .ficha-jugador.jugador2 {
-  background-color: var(--error);
-  right: 5px;
-  top: 5px;
+    background-color: var(--error);
+    right: 5px;
+    top: 5px;
 }
 
 /* Controles y Mensajes */
 #controles-juego {
-  margin-top: 40px;
+    margin-top: 40px;
 }
 
 #mensaje-juego {
-  font-size: 1.3em;
-  font-weight: bold;
-  color: var(--texto-principal);
-  min-height: 35px;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: var(--texto-principal);
+    min-height: 35px;
 }
 
 #boton-dado {
-  background-color: var(--accento);
-  color: white;
-  border: none;
-  padding: 15px 30px;
-  font-size: 1.1em;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s, transform 0.1s, box-shadow 0.2s;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    background-color: var(--accento);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 #boton-dado:hover {
-  background-color: var(--accento-hover);
-  transform: translateY(-2px);
+    background-color: var(--accento-hover);
+    transform: translateY(-2px);
 }
 
 #boton-dado:disabled {
-  background-color: var(--deshabilitado);
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
+    background-color: var(--deshabilitado);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+#aviso-responder {
+    margin-top: 15px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #f39c12;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Sección de Preguntas */
 #area-pregunta {
-  margin-top: 30px;
-  background-color: var(--fondo-principal);
-  padding: 25px;
-  border-radius: 10px;
-  border: 1px solid var(--texto-secundario);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-top: 30px;
+    background-color: var(--fondo-principal);
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid var(--texto-secundario);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 #texto-pregunta {
-  font-size: 1.2em;
-  font-weight: bold;
-  color: var(--accento);
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--accento);
 }
 
 .boton-respuesta {
-  width: 100%;
-  background-color: var(--fondo-principal);
-  border: 2px solid var(--accento);
-  padding: 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.3s, transform 0.1s;
-  font-size: 1em;
-  color: var(--texto-principal);
-  text-align: left;
+    width: 100%;
+    background-color: var(--fondo-principal);
+    border: 2px solid var(--accento);
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+    font-size: 1em;
+    color: var(--texto-principal);
+    text-align: left;
 }
 
 .boton-respuesta:hover {
-  background-color: var(--texto-secundario);
-  color: var(--fondo-principal);
-  transform: translateX(5px);
+    background-color: var(--texto-secundario);
+    color: var(--fondo-principal);
+    transform: translateX(5px);
 }
 
 /* Modal de Juego Terminado */
 .modal {
-  display: none;
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  background-color: rgba(0,0,0,0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(3px);
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
 }
 
 .contenido-modal {
-  background-color: var(--fondo-panel);
-  padding: 35px;
-  border-radius: 15px;
-  box-shadow: 0 12px 25px rgba(0,0,0,0.45);
-  width: 85%;
-  max-width: 550px;
-  text-align: center;
-  animation: fadeInScale 0.4s ease-out forwards;
+    background-color: var(--fondo-panel);
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.45);
+    width: 85%;
+    max-width: 550px;
+    text-align: center;
+    animation: fadeInScale 0.4s ease-out forwards;
 }
 
 @keyframes fadeInScale {
-  from { opacity: 0; transform: scale(0.9); }
-  to   { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .contenido-modal h2 {
-  font-size: 2.3em;
-  margin-bottom: 20px;
-  color: var(--accento);
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+    font-size: 2.3em;
+    margin-bottom: 20px;
+    color: var(--accento);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .contenido-modal p {
-  font-size: 1.3em;
-  margin-bottom: 30px;
-  color: var(--texto-principal);
-  line-height: 1.5;
+    font-size: 1.3em;
+    margin-bottom: 30px;
+    color: var(--texto-principal);
+    line-height: 1.5;
 }
 
 #boton-volver-lobby {
-  background-color: var(--accento);
-  color: white;
-  padding: 15px 35px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1.2em;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-  transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    background-color: var(--accento);
+    color: white;
+    padding: 15px 35px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
 #boton-volver-lobby:hover {
-  background-color: var(--accento-hover);
-  transform: translateY(-3px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+    background-color: var(--accento-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
 }
 
 #boton-volver-lobby:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
- .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            display: none; /* Inicia oculto */
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
 
-        .modal-content {
-            background-color: #333;
-            color: #fff;
-            padding: 40px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-        }
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: none;
+    /* Inicia oculto */
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
 
-        .countdown-number {
-            font-size: 8rem;
-            font-weight: bold;
-            color: #ffcc00;
-            animation: pulse 1s infinite;
-        }
+.modal-content {
+    background-color: #333;
+    color: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
+.countdown-number {
+    font-size: 8rem;
+    font-weight: bold;
+    color: #ffcc00;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}

@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
         mensajeJuego.textContent = mensajeDado; // Actualiza el mensaje del juego
         marcarCasilla(data.color, data.nuevaPos, true); // Marca la casilla con el color del jugador
         mostrarPregunta(casilla.dataset.pregunta, JSON.parse(casilla.dataset.opciones), casilla); // Muestra la pregunta y las opciones
+        mostrarAviso("¡Responde la pregunta para continuar!");
     });
 
     function moverFicha(jugador, color, viejaPos, nuevaPos) {
@@ -205,6 +206,20 @@ document.addEventListener('DOMContentLoaded', function () {
         else {
             casilla.style.backgroundColor = ''; // Limpia el color de la casilla
         }
+    }
+    function mostrarAviso(texto, duracion = 3000) {
+        const aviso = document.getElementById('aviso-responder');
+        aviso.textContent = texto;
+
+        // Mostrar el aviso: opacidad 1 y sin desplazamiento
+        aviso.style.opacity = 1;
+        aviso.style.transform = "translateY(0)";
+
+        // Después de X milisegundos, ocultarlo con fade out y desplazamiento hacia abajo
+        setTimeout(() => {
+            aviso.style.opacity = 0;
+            aviso.style.transform = "translateY(10px)";
+        }, duracion);
     }
 
     function mostrarPregunta(pregunta, opciones, casilla) {
