@@ -26,6 +26,7 @@ export default function socketHandler(io) {
                     users: [],
                     players: 0,
                     ingame: false,
+                    preguntasAsignadas: {}, // Preguntas asignadas a la sala, se inicializa vacio.
                     preguntasDisponibles: [...preguntasArray], // Copia las preguntas del objeto a la sala, esto lo hago por escalabilidad y porque hay que descartar las preguntas usadas.
                     turnoActual: null
                 }
@@ -59,7 +60,7 @@ export default function socketHandler(io) {
                 nombre: data.nombre,
                 color: data.color,
                 pos: 1,
-                posPendiente: 1 // Posicion pendiente de asignar
+                posPendiente: undefined // Posicion pendiente de asignar
             }
 
             rooms[data.room].users.push(userNuevo) // agrega al user al vector de usuarios de la sala
@@ -102,6 +103,7 @@ export default function socketHandler(io) {
                     pregunta: pregunta.pregunta,
                     opciones: pregunta.opciones
                 }
+                sala.preguntasAsignadas[i] = pregunta.ID // Guarda la pregunta asignada a la sala
                 // Envia la pregunta al cliente
                 io.to(socket.data.room).emit('pregunta-asignada', preguntaFront);
             }
@@ -115,6 +117,7 @@ export default function socketHandler(io) {
             if (!sala) return;
             if (!sala.ingame) return; // Si no ta en juego, no tiro el dado (Por seguridad).
 
+
             // Si el nombre del jugador que emite el evento no es el mismo que el jugador del turno actual, ignorar la solicitud.
             if (sala.turnoActual !== socket.data.nombre) {
                 console.log(`${socket.data.nombre} intentó tirar el dado fuera de su turno.`);
@@ -125,30 +128,34 @@ export default function socketHandler(io) {
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
             if (!user) return;
 
+            if (user.posPendiente !== undefined) {
+                console.log(`${user.nombre} intentó tirar el dado sin responder aún.`);
+                return;
+            }
+
             // Busca al jugador oponente para validar su posición
             const oponente = sala.users.find(u => u.nombre !== socket.data.nombre);
             if (!oponente) return; // Esto no debería pasar en un juego de 2, pero es una buena práctica.
 
-            const viejaPos = user.pos;
+
             const resultado = Math.ceil(Math.random() * 6);
-            let nuevaPos = viejaPos + resultado;
+            user.posPendiente = user.pos + resultado;
             let mensajeExtra = null;
 
             // Si la nueva posición es la misma que la del oponente, avanza un casillero más.
-            if (nuevaPos === oponente.pos) {
-                nuevaPos++;
+            if (user.posPendiente === oponente.pos) {
+                user.posPendiente++;
                 mensajeExtra = '¡Casilla ocupada! Avanzas al primer casillero libre.';
             }
 
-            if (nuevaPos > 22) nuevaPos = 22;
+            if (user.posPendiente > 22) user.posPendiente = 22;
 
-            user.posPendiente = nuevaPos;
 
             io.to(socket.data.room).emit('dado-tirado', {
                 jugador: user.nombre,
                 color: user.color,
-                viejaPos,
-                nuevaPos,
+                viejaPos: user.pos,
+                nuevaPos: user.posPendiente,
                 res: resultado,
                 mensaje: mensajeExtra, // Mensaje adicional si la casilla estaba ocupada
                 turnoActual: sala.turnoActual // Envía el nombre del siguiente jugador en turno
@@ -157,10 +164,16 @@ export default function socketHandler(io) {
         socket.on('respuesta-pregunta', (data) => {
             const sala = rooms[socket.data.room];
             const user = sala.users.find(u => u.nombre === socket.data.nombre);
-
+            const preguntaIDEsperada = sala.preguntasAsignadas[user.posPendiente];
             // Validaciones iniciales
             if (!sala || !sala.ingame) return; // Si la sala no existe o no está en juego, o ya terminó, retorno.
             if (sala.turnoActual !== socket.data.nombre) return; // Si no es el turno del jugador que respondió, retorno.
+            // Validar que esté respondiendo la pregunta de la casilla correcta
+            console.log(preguntaIDEsperada, data.ID)
+            if (!preguntaIDEsperada || preguntaIDEsperada != data.ID) {
+                console.log(`${user.nombre} intentó responder una pregunta incorrecta o de una casilla distinta.`);
+                return;
+            }
 
             console.log('Respuesta recibida:', data.ID, data.opcion);
             const pregunta = preguntasArray.find(p => p.ID == data.ID);
@@ -174,18 +187,8 @@ export default function socketHandler(io) {
 
             if (data.opcion == pregunta.respuestaCorrecta) {
                 //  El jugador respondió correctamente 
-
-                // guardo la posición actual antes de mover (para el cliente)
-                const viejaPos = user.pos;
-
-                // Mover la ficha del jugador a la posición pendiente (actualizar su posición REAL)
-                user.pos = user.posPendiente;
-
-                // Limpiar la posición pendiente, ya que el movimiento se ha finalizado
-                delete user.posPendiente;
-
                 // Comprueba si el jugador gano
-                if (user.pos === 22) {
+                if (user.posPendiente === 22) {
                     sala.ingame = 'partida finalizada'; // Marca la sala como finalizada
                     io.to(socket.data.room).emit('juego-terminado', {
                         mensaje: `¡${user.nombre} ha ganado el juego!`,
@@ -195,31 +198,20 @@ export default function socketHandler(io) {
 
                     return; // detenemos la ejecución
                 }
-
                 //Si el juego no termino, notificar a los clientes sobre la respuesta y el movimiento
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
                     mensaje: '¡Respuesta correcta! Avanzas.',
                     correcta: true,
                     jugador: user.nombre,
                     color: user.color,
-                    viejaPos: viejaPos,
-                    nuevaPos: user.pos
+                    viejaPos: user.pos,
+                    nuevaPos: user.posPendiente
                 });
-
-                // Pasar el turno al siguiente jugador 
-                let jugadorProximo = null;
-                const indiceActual = sala.users.findIndex(u => u.nombre === socket.data.nombre);
-                if (indiceActual !== -1) {
-                    jugadorProximo = sala.users[(indiceActual + 1) % sala.users.length].nombre;
-                }
-                sala.turnoActual = jugadorProximo;
-                io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
+                // Mover la ficha del jugador a la posición pendiente en el server (actualizar su posición REAL)
+                user.pos = user.posPendiente;
 
             } else {
                 // El jugador respondió incorrectamente 
-
-
-
                 // Notificar a los clientes que la respuesta fue incorrecta
                 io.to(socket.data.room).emit('respuesta-comprobacion', {
                     mensaje: 'Respuesta incorrecta. Pierdes el turno.',
@@ -229,20 +221,20 @@ export default function socketHandler(io) {
                     viejaPos: user.pos, // La ficha permanece en su posición actual
                     nuevaPos: user.posPendiente // La ficha no se mueve, pero se mantiene la posición pendiente para quitar el marcado.
                 });
-
-                // La ficha no se mueve, pero limpiamos posPendiente
-                delete user.posPendiente;
-
-                // Pasar el turno al siguiente jugador
-                let jugadorProximo = null;
-                const indiceActual = sala.users.findIndex(u => u.nombre === socket.data.nombre);
-                if (indiceActual !== -1) {
-                    jugadorProximo = sala.users[(indiceActual + 1) % sala.users.length].nombre;
-                }
-                sala.turnoActual = jugadorProximo;
-                io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
             }
+            // limpiamos posPendiente
+            delete user.posPendiente;
+            // Pasar el turno al siguiente jugador 
+            let jugadorProximo = null;
+            const indiceActual = sala.users.findIndex(u => u.nombre === socket.data.nombre);
+            if (indiceActual !== -1) {
+                jugadorProximo = sala.users[(indiceActual + 1) % sala.users.length].nombre;
+            }
+            sala.turnoActual = jugadorProximo;
+            io.to(socket.data.room).emit('turno-cambiado', { turnoActual: sala.turnoActual });
         });
+
+
         // Escucha el evento de desconexión del cliente
         socket.on('disconnect', () => {
             console.log('Cliente desconectado')

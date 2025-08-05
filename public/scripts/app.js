@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('Desconectado del servidor');
         alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
         sessionStorage.clear(); // Limpia la sesión también en caso de desconexión
-        window.location.href = "lobby.html"; // Redirige al lobby
+        window.location.href = "lobby"; // Redirige al lobby
         throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
     })
 
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('dado-tirado', (data) => {
         const casilla = document.getElementById('casilla-' + data.nuevaPos);
         let mensajeDado = `${data.jugador} ha sacado un ${data.res}.`;
-        
+
         // Si hay un mensaje adicional del servidor (casilla ocupada), lo agrega.
         if (data.mensaje) {
             mensajeDado += ` ${data.mensaje}`;
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Función auxiliar para el botón "Volver al Lobby"
     function volverAlLobby() {
         sessionStorage.clear(); // Limpiar la sesión para una nueva partida limpia
-        window.location.href = "lobby.html"; // Redirigir al lobby
+        window.location.href = "lobby"; // Redirigir al lobby
     }
 
 })// llave del DOMContentLoaded
