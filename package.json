@@ -1,9 +1,9 @@
 {
-  "name": "entregas",
+  "name": "Entrega Final - Grupo 03 'TRIVIA.JS'",
   "version": "1.0.0",
-  "description": "Repositorio de prácticas del Seminario de Lenguajes JavaScript",
+  "description": "Repositorio de nuestro trabajo final. Grupo 03 - JS - 2025",
   "license": "MIT",
-  "author": "Adán Mauri Ungaro <adan.mauri@gmail.com>",
+  "author": "Grupo 03 - Integrantes: Gamalero Villalba Pablo Fabian <gapablo9@gmail.com - pablo.gamalero210986@alumnos.info.unlp.edu.ar>, Igea Nazareno <nazarenoigea@gmail.com>",
   "type": "module",
   "main": "app/server.js",
   "scripts": {
