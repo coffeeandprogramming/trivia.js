@@ -1,6 +1,3 @@
-/* theme.css */
-
-/* 1. Definición de Variables Globales (en español) */
 :root {
   /* Fondos y superficies */
   --fondo-principal:       #2c3e50;
@@ -21,7 +18,7 @@
   --deshabilitado:         #7f8c8d;
 }
 
-/* 2. Estilos Globales */
+/* Estilos Globales */
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: var(--fondo-principal);
@@ -35,7 +32,7 @@ body {
   box-sizing: border-box;
 }
 
-/* 3. Contenedor del Juego y Encabezado */
+/*Contenedor del Juego y Encabezado */
 #contenedor-juego {
   background-color: var(--fondo-panel);
   border-radius: 15px;
@@ -54,7 +51,7 @@ body {
   text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
 }
 
-/* 4. Sección de Jugadores */
+/* Sección de Jugadores */
 #info-jugadores {
   display: flex;
   justify-content: space-around;
@@ -88,7 +85,7 @@ body {
   background-color: var(--fondo-panel);
 }
 
-/* 5. Tablero y Casillas */
+/*Tablero y Casillas */
 #tablero {
   margin: 20px auto;
   width: 95%;
@@ -135,7 +132,7 @@ body {
   transform: translateY(-2px);
 }
 
-/* 6. Fichas de Jugador */
+/* Fichas de Jugador */
 .ficha-jugador {
   position: absolute;
   width: 16px;
@@ -158,7 +155,7 @@ body {
   top: 5px;
 }
 
-/* 7. Controles y Mensajes */
+/* Controles y Mensajes */
 #controles-juego {
   margin-top: 40px;
 }
@@ -194,7 +191,7 @@ body {
   transform: none;
 }
 
-/* 8. Sección de Preguntas */
+/* Sección de Preguntas */
 #area-pregunta {
   margin-top: 30px;
   background-color: var(--fondo-principal);
@@ -229,7 +226,7 @@ body {
   transform: translateX(5px);
 }
 
-/* 9. Modal de Juego Terminado */
+/* Modal de Juego Terminado */
 .modal {
   display: none;
   position: fixed;
