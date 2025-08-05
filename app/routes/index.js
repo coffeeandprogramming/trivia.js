@@ -8,7 +8,7 @@ router.get('/', (req, res) => {
 
 router.get('/lobby.html', (req, res) => {
   console.log(req)
-  res.redirect('/lobby')
+  res.status(404).send('No encontrado')
 })
 
 router.get('/board', (req, res) => {
@@ -18,7 +18,7 @@ router.get('/board', (req, res) => {
 
 router.get('/board.html', (req, res) => {
   console.log(req)
-  res.redirect('/board')
+  res.status(404).send('No encontrado')
 })
 
 
