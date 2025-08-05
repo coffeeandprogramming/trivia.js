@@ -5,11 +5,11 @@ export function seguridad() {
         // borra los datos, por si acaso.
         sessionStorage.clear(); //
         // redirige al lobby
-        window.location.href = "lobby.html"; // cambia de pagina al lobby si se recarga la página.
+        window.location.href = "/"; // cambia de pagina al lobby si se recarga la página.
         throw new Error("Redirigiendo por recarga"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
     }
 
-   
+
     window.addEventListener('unload', () => {
         // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
         sessionStorage.clear(); //

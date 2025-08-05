@@ -54,17 +54,17 @@ document.addEventListener('DOMContentLoaded', function () {
         asignarTarjetas(data);
     });
 
-     socket.on('start-game', (data) => {
+    socket.on('start-game', (data) => {
         iniciarCuentaRegresiva(data); // Llama a la función de contador
     });
-    
+
     // Función para manejar el contador antes del inicio del juego
     function iniciarCuentaRegresiva(data) {
         modalCuentaRegresiva.style.display = 'flex';
         let count = 3;
         numeroCuentaRegresiva.textContent = count;
-        
-        const intervaloCuentaRegresiva = setInterval(() => { 
+
+        const intervaloCuentaRegresiva = setInterval(() => {
             count--;
             numeroCuentaRegresiva.textContent = count;
             if (count === 0) {
@@ -74,20 +74,20 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }, 1000);
     }
-   
-   function iniciarJuego(data) {
-    console.log('data recibida en start-game:', data);
+
+    function iniciarJuego(data) {
+        console.log('data recibida en start-game:', data);
         mensajeJuego.textContent = data.message || '¡El juego ha comenzado!';
         // Mostramos el tablero y el botón de tirar dado
         tablero.style.display = 'block';
 
         // Habilitar/deshabilitar el botón del dado según el turno inicial
-        if (data.turnoActual === nombre) { 
+        if (data.turnoActual === nombre) {
             botonDado.disabled = false;
             mensajeJuego.textContent = '¡Es tu turno! Tira el dado.';
         } else {
             botonDado.disabled = true;
-            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`; 
+            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`;
         }
         botonDado.hidden = false;// sea una u otra, el boton de dado se muestra siempre que se inicie el juego.
 
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
     socket.on('dado-tirado', (data) => {
         const casilla = document.getElementById('casilla-' + data.nuevaPos);
         let mensajeDado = `${data.jugador} ha sacado un ${data.res}.`;
-        
+
         // Si hay un mensaje adicional del servidor (casilla ocupada), lo agrega.
         if (data.mensaje) {
             mensajeDado += ` ${data.mensaje}`;
@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         tituloGanador.textContent = `¡${data.ganador} ha ganado!`;
-        mensajeFinal.textContent = data.mensaje ;
+        mensajeFinal.textContent = data.mensaje;
         tituloGanador.style.color = data.color;
         modalJuegoTerminado.style.display = 'flex';
 
@@ -259,12 +259,12 @@ document.addEventListener('DOMContentLoaded', function () {
         // Inicia el temporizador de 20 segundos para la redirección
         timer = setTimeout(() => {
             volverAlLobby();
-        }, 20000); 
+        }, 20000);
     });
 
     function volverAlLobby() {
         sessionStorage.clear(); // Limpia la sesión 
-        window.location.href = "lobby.html"; // te devuelve al lobby
+        window.location.href = "/"; // te devuelve al lobby
     }
 
 })// llave del DOMContentLoaded
