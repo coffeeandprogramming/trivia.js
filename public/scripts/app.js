@@ -88,27 +88,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
-    socket.emit('join-room', { nombre, color, room }, (response) => {
-        if (response.success) {
-            console.log('Te uniste a la sala');
-            asignarTarjetas(response);
-        }
-        else {
-            console.error('Error al unirse a la sala:', response.message);
-            alert(response.message);
-            window.location.href = "/"; // Redirige al lobby si hay error
-        }
-    })
-
-    socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
-        asignarTarjetas(data);
-    });
-
-    socket.on('start-game', (data) => {
-        iniciarCuentaRegresiva(data); // Llama a la función de contador
-    });
-
     function moverFicha(jugador, color, viejaPos, nuevaPos) {
         // Quitar la ficha de la casilla anterior
         const casillaVieja = document.getElementById('casilla-' + viejaPos);
@@ -226,6 +205,26 @@ document.addEventListener('DOMContentLoaded', function () {
         window.location.href = "/"; // te devuelve al lobby
     }
 
+    // Emite el evento para unirse a la sala, le pasa en forma de objeto los datos y una funcion callback para manejar la respuesta del servidor.
+    socket.emit('join-room', { nombre, color, room }, (response) => {
+        if (response.success) {
+            console.log('Te uniste a la sala');
+            asignarTarjetas(response);
+        }
+        else {
+            console.error('Error al unirse a la sala:', response.message);
+            alert(response.message);
+            window.location.href = "/"; // Redirige al lobby si hay error
+        }
+    })
+
+    socket.on('user-joined', (data) => {  // cuando se une un jugador se actualizan las tarjetas
+        asignarTarjetas(data);
+    });
+
+    socket.on('start-game', (data) => {
+        iniciarCuentaRegresiva(data); // Llama a la función de contador
+    });
     
 
     //  Escucha al evento disconnect en caso de un microcorte del servidor, para evitar problemas directamente devuelve al lobby.
