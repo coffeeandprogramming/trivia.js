@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
         alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
         sessionStorage.clear(); // Limpia la sesión también en caso de desconexión
         window.location.href = "lobby.html"; // Redirige al lobby
-        throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
+        throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final.
     })
 
 
