@@ -4,25 +4,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Board</title>
-    <link rel="stylesheet" href="css/lobbystyles.css" />
+    <title>Lobby de Juego</title>
+    <link rel="stylesheet" href="css/lobbystyles.css">
 </head>
 
 <body>
-    <form id="data">
-        <label for="name">Nombre:</label>
-        <input type="text" id="name" required maxlength="15">
-        <label for="color"> Color: </label>
-        <select id="color" required>
-            <option value="#FF0000">🔴 Rojo</option>
-            <option value="#0000ff">🔵 Azul</option>
-            <option value="#00ff00">🟢 Verde</option>
-            <option value="#e5ff00">🟡 Amarillo</option>
-        </select>
-        <label for="room">Sala: </label>
-        <input type="text" id="room" required>
-        <button type="submit">Unirse</button>
-    </form>
+    <div class="contenedor-lobby">
+        <h1>Lobby de Juego</h1>
+        <p class="subtitulo">Ingrese los siguientes campos para comenzar a jugar.</p>
+        <div class="grupo-formulario">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" required maxlength="15" placeholder="Tu nombre">
+        </div>
+        <div class="grupo-formulario">
+            <label for="color">Color de ficha</label>
+            <select id="color" required>
+                <option value="#e74c3c">🔴Rojo</option> 
+                <option value="#3498db">🔵Azul</option>
+                <option value="#2ecc71">🟢Verde</option>
+                <option value="#f39c12">🟡Amarillo</option>
+            </select>
+        </div>
+        <div class="grupo-formulario">
+            <label for="codigoSala">Código de sala</label>
+            <input type="text" id="codigoSala" required placeholder="Ingrese o cree un código">
+        </div>
+        <button id="unirseBoton">Unirse a la Sala</button>
+        <p id="mensajeError" class="mensaje-error"></p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
     <script src="scripts/lobby.js"></script>
 </body>
 

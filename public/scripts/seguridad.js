@@ -9,11 +9,7 @@ export function seguridad() {
         throw new Error("Redirigiendo por recarga"); // corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
     }
 
-    window.addEventListener('beforeunload', (event) => {
-        event.preventDefault(); // Prviene el comportamiento por defecto de la recarga o cierre de pestaña
-        alert('Estás a punto de abandonar la página. ¿Estás seguro?'); // Muestra un mensaje de confirmación
-    })
-
+   
     window.addEventListener('unload', () => {
         // Borra los datos de sessionStorage al cerrar la pestaña o recargar la página
         sessionStorage.clear(); //

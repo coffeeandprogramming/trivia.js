@@ -58,12 +58,12 @@ document.addEventListener('DOMContentLoaded', function () {
         tablero.style.display = 'block';
 
         // Habilitar/deshabilitar el botón del dado según el turno inicial
-        if (data.turnoActual === nombre) { // Modificado para usar 'turnoActual'
+        if (data.turnoActual === nombre) {
             botonDado.disabled = false;
             mensajeJuego.textContent = '¡Es tu turno! Tira el dado.';
         } else {
             botonDado.disabled = true;
-            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`; // Modificado
+            mensajeJuego.textContent = `Es el turno de ${data.turnoActual}.`;
         }
         botonDado.hidden = false;// sea una u otra, el boton de dado se muestra siempre que se inicie el juego.
 
@@ -80,12 +80,12 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('Desconectado del servidor');
         alert('Te has desconectado del servidor. Por favor, vuelve a unirte a la sala.');
         sessionStorage.clear(); // Limpia la sesión también en caso de desconexión
-        window.location.href = "lobby"; // Redirige al lobby
+        window.location.href = "lobby.html"; // Redirige al lobby
         throw new Error("Desconectado del servidor"); // Corta la ejecución de este script pq sino se ejecuta hasta el final y es una mala practica.
     })
 
 
-    // Bucle para crear las 20 casillas (li) del enunciado
+    // Bucle para crear las 22 casillas (li) del enunciado
     const totalCasillas = 22;
     for (let i = 1; i <= totalCasillas; i++) {
         const casilla = document.createElement('li');
@@ -222,28 +222,25 @@ document.addEventListener('DOMContentLoaded', function () {
         if (areaPregunta.style.display === 'block') {
             areaPregunta.style.display = 'none';
         }
-        // Rellenar con la información del ganador
-        tituloGanador.textContent = `¡${data.ganador} ha ganado!`; // 'ganador' viene del servidor
-        // Puedes usar el mensaje del servidor o construir uno aquí
-        mensajeFinal.textContent = data.mensaje || `¡Felicitaciones a ${data.ganador} por llegar a la meta!`;
 
-        // Opcional: Si quieres cambiar el color del título del ganador para que coincida con su ficha
+        tituloGanador.textContent = `¡${data.ganador} ha ganado!`;
+        mensajeFinal.textContent = data.mensaje;
         tituloGanador.style.color = data.color;
-
-        // Mostrar la modal (cambiando su estilo de display a 'flex' para que se centre)
         modalJuegoTerminado.style.display = 'flex';
 
-        // Lógica para el botón "Volver al Lobby"
-        // Primero, quita cualquier listener anterior para evitar duplicados si el evento se dispara varias veces
-        botonVolverLobby.removeEventListener('click', volverAlLobby);
-        // Añade el listener para volver al lobby
+        botonVolverLobby.textContent = 'Volver al Lobby';
+        botonVolverLobby.disabled = false;
         botonVolverLobby.addEventListener('click', volverAlLobby);
+
+        // Inicia el temporizador de 20 segundos para la redirección
+        timer = setTimeout(() => {
+            volverAlLobby();
+        }, 20000);
     });
 
-    // Función auxiliar para el botón "Volver al Lobby"
     function volverAlLobby() {
-        sessionStorage.clear(); // Limpiar la sesión para una nueva partida limpia
-        window.location.href = "lobby"; // Redirigir al lobby
+        sessionStorage.clear(); // Limpia la sesión 
+        window.location.href = "lobby.html"; // te devuelve al lobby
     }
 
 })// llave del DOMContentLoaded
